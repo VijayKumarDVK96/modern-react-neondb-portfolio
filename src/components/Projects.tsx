@@ -23,6 +23,10 @@ function getProjectImages(project: ProjectWithGallery | null): string[] {
 
 export function Projects() {
   const { data: projects, isLoading } = useProjects()
+  const activeProjects = useMemo(
+    () => (projects ?? []).filter((p) => p.active !== false),
+    [projects],
+  )
   const [selected, setSelected] = useState<ProjectWithGallery | null>(null)
   const [slideIndex, setSlideIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -109,7 +113,7 @@ export function Projects() {
           </div>
         )}
 
-        {!isLoading && (!projects || projects.length === 0) && (
+        {!isLoading && activeProjects.length === 0 && (
           <p className="section__subtitle">
             Projects are being added.{' '}
             <a href="https://github.com/VijayKumarDVK96" target="_blank" rel="noreferrer">
@@ -119,9 +123,9 @@ export function Projects() {
           </p>
         )}
 
-        {!isLoading && projects && projects.length > 0 && (
+        {!isLoading && activeProjects.length > 0 && (
           <div className="projects-grid">
-            {projects.map((project: Project, index: number) => {
+            {activeProjects.map((project: Project, index: number) => {
               const showAllTech = Boolean(expandedTechIds[project.id])
               const visibleTech = showAllTech ? project.tech : project.tech.slice(0, 6)
               const extraCount = project.tech.length - 6

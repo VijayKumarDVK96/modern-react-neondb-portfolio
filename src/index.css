@@ -3203,6 +3203,43 @@
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-5);
+  position: relative;
+  transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.admin-item-card--draggable {
+  cursor: grab;
+}
+
+.admin-item-card--draggable:active {
+  cursor: grabbing;
+}
+
+.admin-item-card--dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+
+.admin-item-card--drag-over {
+  border-color: var(--color-accent-primary, #6366f1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent-primary, #6366f1) 30%, transparent);
+}
+
+.admin-drag-handle {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  letter-spacing: -1px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.admin-dash-badge--inactive {
+  background: color-mix(in srgb, var(--color-text-muted, #94a3b8) 18%, transparent);
+  color: var(--color-text-muted, #94a3b8);
 }
 
 .admin-card-preview {

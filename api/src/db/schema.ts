@@ -194,6 +194,7 @@ export const projects = pgTable('projects', {
   repoUrl: text('repo_url'),
   liveUrl: text('live_url'),
   featured: boolean('featured').notNull().default(false),
+  active: boolean('active').notNull().default(true),
   image: text('image'),
   category: text('category'),
   order: integer('order').notNull().default(0),

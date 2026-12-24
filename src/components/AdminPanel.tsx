@@ -61,7 +61,7 @@ export function AdminPanel() {
   const queryClient = useQueryClient()
 
   const profileQuery = useProfile()
-  const projectsQuery = useProjects()
+  const projectsQuery = useProjects({ includeInactive: true })
   const skillsQuery = useSkills()
   const specializationsQuery = useSpecializations()
   const contactQuery = useContact()
@@ -206,6 +206,7 @@ export function AdminPanel() {
                 liveUrl: '',
                 repoUrl: '',
                 featured: false,
+                active: true,
               } satisfies ProjectFormValues
             }
             toForm={(p) => ({
@@ -217,6 +218,7 @@ export function AdminPanel() {
               liveUrl: p.liveUrl ?? '',
               repoUrl: p.repoUrl ?? '',
               featured: p.featured,
+              active: p.active ?? true,
             })}
             toPayload={(f) => ({
               title: f.title.trim(),
@@ -227,6 +229,7 @@ export function AdminPanel() {
               liveUrl: f.liveUrl.trim() || undefined,
               repoUrl: f.repoUrl.trim() || undefined,
               featured: f.featured,
+              active: f.active,
             })}
             validate={validateProject}
             mutations={projectMutations}
@@ -237,6 +240,9 @@ export function AdminPanel() {
                   <div className="admin-card-head">
                     <strong>{p.title}</strong>
                     {p.category && <span className="admin-dash-badge">{p.category}</span>}
+                    {p.active === false && (
+                      <span className="admin-dash-badge admin-dash-badge--inactive">Inactive</span>
+                    )}
                   </div>
                   <p className="admin-card-desc">{p.description}</p>
                 </div>
@@ -336,6 +342,15 @@ export function AdminPanel() {
                     onChange={(e) => setField('featured', e.target.checked)}
                   />
                   <span>Featured project</span>
+                </label>
+
+                <label className="admin-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={form.active}
+                    onChange={(e) => setField('active', e.target.checked)}
+                  />
+                  <span>Active (visible on site)</span>
                 </label>
               </>
             )}

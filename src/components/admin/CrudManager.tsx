@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { FieldErrors } from '../../lib/validators'
 import { Icon } from '../Icon'
@@ -65,6 +65,14 @@ export function CrudManager<
   const [form, setForm] = useState<TForm>(initialForm)
   const [errors, setErrors] = useState<FieldErrors<TForm>>({})
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [orderedItems, setOrderedItems] = useState<TItem[]>(items)
+  const [draggedIdx, setDraggedIdx] = useState<number | null>(null)
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
+  const [isReordering, setIsReordering] = useState(false)
+
+  useEffect(() => {
+    setOrderedItems(items)
+  }, [items])
 
   function setField<K extends keyof TForm>(key: K, value: TForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -135,32 +143,46 @@ export function CrudManager<
     }
   }
 
-  async function handleMove(index: number, direction: -1 | 1) {
-    const targetIndex = index + direction
-    if (targetIndex < 0 || targetIndex >= items.length) return
-    const current = items[index]
-    const neighbor = items[targetIndex]
-    const currentOrder = current.order ?? index
-    const neighborOrder = neighbor.order ?? targetIndex
-    const nextCurrentOrder = currentOrder === neighborOrder ? targetIndex : neighborOrder
-    const nextNeighborOrder = currentOrder === neighborOrder ? index : currentOrder
+  async function handleDrop(targetIdx: number) {
+    if (draggedIdx === null || draggedIdx === targetIdx || isReordering) {
+      setDraggedIdx(null)
+      setDragOverIdx(null)
+      return
+    }
+
+    const previous = orderedItems
+    const next = [...orderedItems]
+    const [moved] = next.splice(draggedIdx, 1)
+    next.splice(targetIdx, 0, moved)
+
+    setOrderedItems(next)
+    setDraggedIdx(null)
+    setDragOverIdx(null)
+    setIsReordering(true)
+    setBanner(null)
 
     try {
-      await Promise.all([
-        mutations.update.mutateAsync({
-          id: current.id,
-          data: { order: nextCurrentOrder } as unknown as TUpdate,
-        }),
-        mutations.update.mutateAsync({
-          id: neighbor.id,
-          data: { order: nextNeighborOrder } as unknown as TUpdate,
-        }),
-      ])
+      const updates = next
+        .map((item, idx) => ({ item, newOrder: next.length - idx }))
+        .filter(({ item, newOrder }) => item.order !== newOrder)
+
+      await Promise.all(
+        updates.map(({ item, newOrder }) =>
+          mutations.update.mutateAsync({
+            id: item.id,
+            data: { order: newOrder } as unknown as TUpdate,
+          }),
+        ),
+      )
+      setBanner({ type: 'success', text: 'Positions saved.' })
     } catch (err) {
+      setOrderedItems(previous)
       setBanner({
         type: 'error',
         text: err instanceof Error ? err.message : 'Reorder failed.',
       })
+    } finally {
+      setIsReordering(false)
     }
   }
 
@@ -226,34 +248,50 @@ export function CrudManager<
         </div>
       ) : (
         <div className={gridClassName}>
-          {items.map((item, idx) => (
-            <div key={item.id} className="admin-item-card">
+          {orderedItems.map((item, idx) => (
+            <div
+              key={item.id}
+              className={[
+                'admin-item-card',
+                reorderable ? 'admin-item-card--draggable' : '',
+                draggedIdx === idx ? 'admin-item-card--dragging' : '',
+                dragOverIdx === idx && draggedIdx !== idx ? 'admin-item-card--drag-over' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              draggable={reorderable && !isReordering}
+              onDragStart={(e) => {
+                if (!reorderable || isReordering) return
+                setDraggedIdx(idx)
+                e.dataTransfer.effectAllowed = 'move'
+                e.dataTransfer.setData('text/plain', String(item.id))
+              }}
+              onDragOver={(e) => {
+                if (!reorderable || draggedIdx === null) return
+                e.preventDefault()
+                e.dataTransfer.dropEffect = 'move'
+                if (dragOverIdx !== idx) setDragOverIdx(idx)
+              }}
+              onDragLeave={() => {
+                if (dragOverIdx === idx) setDragOverIdx(null)
+              }}
+              onDrop={(e) => {
+                if (!reorderable) return
+                e.preventDefault()
+                void handleDrop(idx)
+              }}
+              onDragEnd={() => {
+                setDraggedIdx(null)
+                setDragOverIdx(null)
+              }}
+            >
+              {reorderable && (
+                <span className="admin-drag-handle" title="Drag to reorder" aria-hidden="true">
+                  ⋮⋮
+                </span>
+              )}
               <div className="admin-item-card__content">{renderCard(item)}</div>
               <div className="admin-item-card__actions">
-                {reorderable && (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--icon"
-                      aria-label="Move up"
-                      title="Move up"
-                      disabled={idx === 0 || mutations.update.isPending}
-                      onClick={() => handleMove(idx, -1)}
-                    >
-                      <Icon name="FaArrowUp" size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--icon"
-                      aria-label="Move down"
-                      title="Move down"
-                      disabled={idx === items.length - 1 || mutations.update.isPending}
-                      onClick={() => handleMove(idx, 1)}
-                    >
-                      <Icon name="FaChevronDown" size={13} />
-                    </button>
-                  </>
-                )}
                 <button
                   type="button"
                   className="btn btn--secondary btn--icon"

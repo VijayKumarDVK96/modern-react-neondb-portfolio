@@ -72,6 +72,7 @@ export type ProjectFormValues = {
   liveUrl: string
   repoUrl: string
   featured: boolean
+  active: boolean
 }
 
 export function validateProject(v: ProjectFormValues): FieldErrors<ProjectFormValues> {

@@ -17,6 +17,7 @@ export type Project = {
   repoUrl: string | null
   liveUrl: string | null
   featured: boolean
+  active?: boolean
   image: string | null
   images?: string[]
   category: string | null
@@ -231,7 +232,11 @@ export const api = {
     jsonRequest<{ updated: boolean }>('/auth/password', 'PATCH', input),
 
     // Projects
-  listProjects: () => request<Project[]>('/projects', { auth: false }),
+  listProjects: (options?: { includeInactive?: boolean }) =>
+    request<Project[]>(
+      options?.includeInactive ? '/projects?includeInactive=true' : '/projects',
+      { auth: false },
+    ),
 
   getProject: (id: number) => request<Project>(`/projects/${id}`, { auth: false }),
 
@@ -243,6 +248,7 @@ export const api = {
     repoUrl?: string
     liveUrl?: string
     featured?: boolean
+    active?: boolean
     image?: string
     category?: string
     order?: number

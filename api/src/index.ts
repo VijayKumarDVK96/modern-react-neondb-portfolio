@@ -170,10 +170,13 @@ app.patch('/auth/password', async (c) => {
 
 /** Public: list portfolio projects. */
 app.get('/projects', async (c) => {
-  const rows = await db
-    .select()
-    .from(schema.projects)
-    .orderBy(desc(schema.projects.order), asc(schema.projects.id))
+  const includeInactive = c.req.query('includeInactive') === 'true'
+  const query = db.select().from(schema.projects)
+  const rows = includeInactive
+    ? await query.orderBy(desc(schema.projects.order), asc(schema.projects.id))
+    : await query
+        .where(eq(schema.projects.active, true))
+        .orderBy(desc(schema.projects.order), asc(schema.projects.id))
   return c.json(rows)
 })
 
@@ -205,6 +208,7 @@ app.post('/projects', async (c) => {
     repoUrl?: string
     liveUrl?: string
     featured?: boolean
+    active?: boolean
     image?: string
     category?: string
     order?: number
@@ -223,6 +227,7 @@ app.post('/projects', async (c) => {
       repoUrl: body.repoUrl ?? null,
       liveUrl: body.liveUrl ?? null,
       featured: body.featured ?? false,
+      active: body.active ?? true,
       image: body.image ?? null,
       category: body.category ?? null,
       order: body.order ?? 0,
@@ -248,6 +253,7 @@ app.patch('/projects/:id', async (c) => {
     repoUrl: string | null
     liveUrl: string | null
     featured: boolean
+    active: boolean
     image: string | null
     category: string | null
     order: number
@@ -263,6 +269,7 @@ app.patch('/projects/:id', async (c) => {
       repoUrl: body.repoUrl,
       liveUrl: body.liveUrl,
       featured: body.featured,
+      active: body.active,
       image: body.image,
       category: body.category,
       order: body.order,

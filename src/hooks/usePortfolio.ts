@@ -134,12 +134,13 @@ const fallbackContact: Contact = {
 
 // --- Public data queries (with seamless fallback) ---
 
-export function useProjects() {
+export function useProjects(options?: { includeInactive?: boolean }) {
+  const includeInactive = options?.includeInactive ?? false
   return useQuery({
-    queryKey: ['projects'],
+    queryKey: ['projects', { includeInactive }],
     queryFn: async () => {
       try {
-        const data = await api.listProjects()
+        const data = await api.listProjects({ includeInactive })
         return Array.isArray(data) && data.length > 0 ? data : fallbackProjects
       } catch {
         return fallbackProjects
