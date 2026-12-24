@@ -15,7 +15,19 @@ import {
  *
  * Neon requires path-style addressing, so `forcePathStyle: true` is mandatory.
  */
-const s3 = new S3Client({ forcePathStyle: true })
+const accessKeyId = process.env.S3_ACCESS_KEY_ID ?? process.env.AWS_ACCESS_KEY_ID
+const secretAccessKey =
+  process.env.S3_SECRET_ACCESS_KEY ?? process.env.AWS_SECRET_ACCESS_KEY
+
+const s3 = new S3Client({
+  forcePathStyle: true,
+  region: process.env.S3_REGION ?? process.env.AWS_REGION ?? 'auto',
+  endpoint: process.env.S3_ENDPOINT_URL ?? process.env.AWS_ENDPOINT_URL_S3,
+  credentials:
+    accessKeyId && secretAccessKey
+      ? { accessKeyId, secretAccessKey }
+      : undefined,
+})
 
 /** Bucket name, declared in `neon.ts` under `buckets`. */
 export const BUCKET = process.env.STORAGE_BUCKET ?? 'vijaykumardvk'
