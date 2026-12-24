@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /unauthorized
+
+Sitemap: https://vijaykumardvk.com/sitemap.xml

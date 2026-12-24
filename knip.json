@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "api/src/index.ts",
+    "neon.ts",
+    "scripts/*.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "api/src/**/*.ts",
+    "scripts/**/*.ts"
+  ],
+  "ignoreBinaries": [
+    "neon"
+  ],
+  "ignoreDependencies": [
+    "@neon/env",
+    "@playwright/test",
+    "playwright"
+  ]
+}

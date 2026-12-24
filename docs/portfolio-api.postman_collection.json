@@ -1,0 +1,797 @@
+{
+  "info": {
+    "_postman_id": "a4f9d2c0-7e8b-4a1d-9c3e-1b2a3c4d5e6f",
+    "name": "Portfolio API (Neon Hono)",
+    "description": "Complete Postman Collection v2.1 for the Portfolio Neon Function API (`api/src/index.ts`).\n\nPublic GET routes require no authentication. All mutating routes and `/assets*` endpoints require an Admin Bearer JWT obtained from `POST /auth/login` (which automatically saves `adminToken` via its test script).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{adminToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://<branch>-api.compute.<region>.aws.neon.tech",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "specializationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "educationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "experienceId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "skillCategoryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "skillId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "certificationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "assetKey",
+      "value": "uploads/1/example.png",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Public health check returning service status and active `NEON_BRANCH`."
+          }
+        },
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.token) {",
+                  "    pm.collectionVariables.set('adminToken', json.token);",
+                  "    pm.environment.set('adminToken', json.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Sign in with admin email & password (min 8 chars). Automatically stores the returned JWT in `adminToken`."
+          }
+        },
+        {
+          "name": "Verify Admin Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Verifies the Bearer JWT and returns `{ user }`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vijay Kumar\",\n  \"title\": \"Senior Full-Stack Engineer\",\n  \"tagline\": \"Building resilient cloud-native web applications\",\n  \"email\": \"admin@example.com\",\n  \"phone\": null,\n  \"location\": \"Bengaluru, India\",\n  \"website\": \"https://example.com\",\n  \"github\": \"https://github.com/example\",\n  \"linkedin\": \"https://linkedin.com/in/example\",\n  \"twitter\": null,\n  \"instagram\": null,\n  \"summary\": \"Full-stack engineer focused on TypeScript, React, and serverless Postgres.\",\n  \"avatar\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List Projects",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Obsidian Portfolio\",\n  \"description\": \"Vite + React 19 SPA with Neon backend.\",\n  \"longDescription\": [\n    \"Built with TypeScript, Hono, Drizzle ORM, and Neon Object Storage.\"\n  ],\n  \"tech\": [\"React\", \"TypeScript\", \"Hono\", \"Postgres\"],\n  \"repoUrl\": \"https://github.com/example/portfolio\",\n  \"liveUrl\": \"https://example.com\",\n  \"featured\": true,\n  \"image\": null,\n  \"category\": \"Web App\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Obsidian Portfolio v2\",\n  \"featured\": true,\n  \"order\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Specializations",
+      "item": [
+        {
+          "name": "List Specializations",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/specializations",
+              "host": ["{{baseUrl}}"],
+              "path": ["specializations"]
+            }
+          }
+        },
+        {
+          "name": "Get Specialization by ID",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/specializations/{{specializationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["specializations", "{{specializationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Specialization",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cloud Architecture\",\n  \"description\": \"Designing serverless APIs and distributed systems.\",\n  \"icon\": \"FaCloud\",\n  \"color\": \"#38BDF8\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/specializations",
+              "host": ["{{baseUrl}}"],
+              "path": ["specializations"]
+            }
+          }
+        },
+        {
+          "name": "Update Specialization",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Distributed Cloud Architecture\",\n  \"color\": \"#6366F1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/specializations/{{specializationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["specializations", "{{specializationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Specialization",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/specializations/{{specializationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["specializations", "{{specializationId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Education",
+      "item": [
+        {
+          "name": "List Education",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/education",
+              "host": ["{{baseUrl}}"],
+              "path": ["education"]
+            }
+          }
+        },
+        {
+          "name": "Create Education",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"degree\": \"B.Tech in Computer Science\",\n  \"institution\": \"Example University\",\n  \"location\": \"India\",\n  \"fromDate\": \"2015\",\n  \"toDate\": \"2019\",\n  \"description\": \"Focused on distributed systems and algorithms.\",\n  \"highlights\": [\"Dean's List\", \"Graduated with Honors\"],\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/education",
+              "host": ["{{baseUrl}}"],
+              "path": ["education"]
+            }
+          }
+        },
+        {
+          "name": "Update Education",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"degree\": \"B.Tech in Computer Science & Engineering\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/education/{{educationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["education", "{{educationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Education",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/education/{{educationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["education", "{{educationId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Experience",
+      "item": [
+        {
+          "name": "List Experience",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experience",
+              "host": ["{{baseUrl}}"],
+              "path": ["experience"]
+            }
+          }
+        },
+        {
+          "name": "Create Experience",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Senior Software Engineer\",\n  \"company\": \"Acme Corp\",\n  \"location\": \"Remote\",\n  \"fromDate\": \"2023\",\n  \"toDate\": \"Present\",\n  \"type\": \"Full-time\",\n  \"description\": \"Led frontend architecture and API platform modernization.\",\n  \"highlights\": [\"Reduced LCP by 40%\", \"Migrated to serverless Postgres\"],\n  \"technologies\": [\"React\", \"TypeScript\", \"Node.js\", \"Postgres\"],\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experience",
+              "host": ["{{baseUrl}}"],
+              "path": ["experience"]
+            }
+          }
+        },
+        {
+          "name": "Update Experience",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Staff Software Engineer\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experience/{{experienceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["experience", "{{experienceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Experience",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experience/{{experienceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["experience", "{{experienceId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skill Categories",
+      "item": [
+        {
+          "name": "List Skill Categories",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skill-categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["skill-categories"]
+            }
+          }
+        },
+        {
+          "name": "Create Skill Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"AI & Agents\",\n  \"slug\": \"ai-agents\",\n  \"order\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/skill-categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["skill-categories"]
+            }
+          }
+        },
+        {
+          "name": "Update Skill Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"AI & LLM Systems\",\n  \"order\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/skill-categories/{{skillCategoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["skill-categories", "{{skillCategoryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Skill Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skill-categories/{{skillCategoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["skill-categories", "{{skillCategoryId}}"]
+            },
+            "description": "Returns 409 Conflict if any skills are still assigned to this category slug."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skills",
+      "item": [
+        {
+          "name": "List Skills",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skills",
+              "host": ["{{baseUrl}}"],
+              "path": ["skills"]
+            }
+          }
+        },
+        {
+          "name": "Create Skill",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"frontend\",\n  \"name\": \"React 19\",\n  \"level\": 95,\n  \"icon\": \"FaReact\",\n  \"image\": null,\n  \"color\": \"#38BDF8\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/skills",
+              "host": ["{{baseUrl}}"],
+              "path": ["skills"]
+            }
+          }
+        },
+        {
+          "name": "Update Skill",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": 98,\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/skills/{{skillId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["skills", "{{skillId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Skill",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skills/{{skillId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["skills", "{{skillId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Certifications",
+      "item": [
+        {
+          "name": "List Certifications",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/certifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications"]
+            }
+          }
+        },
+        {
+          "name": "Create Certification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AWS Certified Solutions Architect\",\n  \"issuer\": \"Amazon Web Services\",\n  \"date\": \"2025\",\n  \"expiry\": \"2028\",\n  \"credentialId\": \"AWS-123456\",\n  \"url\": \"https://aws.amazon.com/certification/\",\n  \"image\": null,\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/certifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications"]
+            }
+          }
+        },
+        {
+          "name": "Update Certification",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AWS Certified Solutions Architect – Associate\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/certifications/{{certificationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications", "{{certificationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Certification",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/certifications/{{certificationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications", "{{certificationId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contact",
+      "item": [
+        {
+          "name": "Get Contact",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"]
+            }
+          }
+        },
+        {
+          "name": "Upsert Contact (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vijay Kumar\",\n  \"email\": \"admin@example.com\",\n  \"phone\": null,\n  \"location\": \"Bengaluru, India\",\n  \"availability\": \"Open to select advisory & full-stack roles\",\n  \"preferredContact\": \"Email\",\n  \"responseTime\": \"Within 24 hours\",\n  \"github\": \"https://github.com/example\",\n  \"linkedin\": \"https://linkedin.com/in/example\",\n  \"twitter\": null,\n  \"website\": \"https://example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"]
+            }
+          }
+        },
+        {
+          "name": "Upsert Contact (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"availability\": \"Available for Q1 projects\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assets (Object Storage)",
+      "item": [
+        {
+          "name": "List Assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assets",
+              "host": ["{{baseUrl}}"],
+              "path": ["assets"]
+            },
+            "description": "Returns stored asset metadata along with short-lived presigned GET URLs (`expiresIn = 3600`)."
+          }
+        },
+        {
+          "name": "Upload Asset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assets",
+              "host": ["{{baseUrl}}"],
+              "path": ["assets"]
+            },
+            "description": "Uploads PNG, JPEG, WebP, GIF, or SVG up to 5 MB under `uploads/<user.id>/<timestamp>-<filename>`."
+          }
+        },
+        {
+          "name": "Download Asset",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assets/{{assetKey}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["assets", "{{assetKey}}"]
+            },
+            "description": "Downloads raw object bytes. URL-encode `assetKey` (e.g. `uploads%2F1%2Fexample.png`) if needed."
+          }
+        },
+        {
+          "name": "Delete Asset",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assets/{{assetKey}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["assets", "{{assetKey}}"]
+            },
+            "description": "Deletes both the S3 object and its `assets` metadata row (enforces `uploads/<user.id>/` prefix ownership)."
+          }
+        }
+      ]
+    }
+  ]
+}
