@@ -56,6 +56,7 @@ const WORK_TYPES = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internsh
 
 export function AdminPanel() {
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { data: session } = useSession()
   const queryClient = useQueryClient()
 
@@ -88,9 +89,34 @@ export function AdminPanel() {
     certifications: certificationsQuery.data?.length ?? 0,
   }
 
+  const activeNavItem = NAV_ITEMS.find((item) => item.id === activeSection)
+
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar" aria-label="Admin navigation">
+      <header className="admin-mobile-bar">
+        <div className="admin-mobile-bar__brand">
+          <span className="site-logo__mark admin-sidebar__logo" aria-hidden="true">
+            VD
+          </span>
+          <span className="admin-mobile-bar__title">{activeNavItem?.label ?? 'Admin'}</span>
+        </div>
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm admin-mobile-bar__toggle"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="admin-sidebar-nav"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <Icon name={mobileMenuOpen ? 'FaXmark' : 'FaBars'} size={18} />
+        </button>
+      </header>
+
+      <aside
+        id="admin-sidebar-nav"
+        className={`admin-sidebar ${mobileMenuOpen ? 'is-open' : ''}`}
+        aria-label="Admin navigation"
+      >
         <div className="admin-sidebar__brand">
           <span className="site-logo__mark admin-sidebar__logo" aria-hidden="true">
             VD
@@ -113,7 +139,10 @@ export function AdminPanel() {
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   className={`admin-nav-btn ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => {
+                    setActiveSection(item.id)
+                    setMobileMenuOpen(false)
+                  }}
                 >
                   <span className="admin-nav-btn__icon" aria-hidden="true">
                     <Icon name={item.icon} size={14} />
