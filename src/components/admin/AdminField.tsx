@@ -147,3 +147,150 @@ export function AdminImageField({
     </AdminFieldWrapper>
   )
 }
+
+
+type AdminMultiImageFieldProps = {
+  id: string
+  label: string
+  value: string[]
+  onChange: (nextUrls: string[]) => void
+  error?: string
+  hint?: string
+}
+
+export function AdminMultiImageField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  hint = 'Select multiple PNG, JPG, WebP, GIF, or SVG files up to 5 MB each',
+}: AdminMultiImageFieldProps) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const uploadMutation = useUploadAssetMutation()
+  const [localError, setLocalError] = useState<string | null>(null)
+  const [urlInput, setUrlInput] = useState('')
+  const [uploadingCount, setUploadingCount] = useState(0)
+
+  async function handleFilesSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? [])
+    if (files.length === 0) return
+    setLocalError(null)
+
+    for (const file of files) {
+      if (file.type && !ALLOWED_TYPES.has(file.type)) {
+        setLocalError(`Unsupported format: ${file.name}. Use PNG, JPG, WebP, GIF, or SVG.`)
+        return
+      }
+      if (file.size > MAX_BYTES) {
+        setLocalError(`File too large: ${file.name}. Must be 5 MB or smaller.`)
+        return
+      }
+    }
+
+    setUploadingCount(files.length)
+    try {
+      const uploadedUrls: string[] = []
+      for (const file of files) {
+        const asset = await uploadMutation.mutateAsync(file)
+        uploadedUrls.push(asset.url)
+      }
+      onChange(Array.from(new Set([...value, ...uploadedUrls])))
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setUploadingCount(0)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  function handleAddUrl() {
+    const trimmed = urlInput.trim()
+    if (!trimmed) return
+    if (!value.includes(trimmed)) {
+      onChange([...value, trimmed])
+    }
+    setUrlInput('')
+  }
+
+  function handleRemove(index: number) {
+    onChange(value.filter((_, idx) => idx !== index))
+  }
+
+  const displayError = localError ?? error
+
+  return (
+    <AdminFieldWrapper id={id} label={label} hint={hint} error={displayError}>
+      <div className="admin-multi-image">
+        {value.length > 0 && (
+          <div className="admin-multi-image__grid">
+            {value.map((url, idx) => (
+              <div key={`${url}-${idx}`} className="admin-image-preview">
+                <img src={url} alt={`${label} ${idx + 1}`} />
+                <button
+                  type="button"
+                  className="admin-image-clear"
+                  onClick={() => handleRemove(idx)}
+                  aria-label={`Remove image ${idx + 1}`}
+                >
+                  <Icon name="FaXmark" size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="admin-image-controls">
+          <div className="admin-image-actions">
+            <input
+              ref={fileRef}
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+              className="sr-only"
+              id={`${id}-files`}
+              onChange={handleFilesSelect}
+            />
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              disabled={uploadingCount > 0}
+              onClick={() => fileRef.current?.click()}
+            >
+              <Icon name="FaCloudArrowUp" size={14} />
+              <span>
+                {uploadingCount > 0
+                  ? `Uploading ${uploadingCount} image${uploadingCount > 1 ? 's' : ''}…`
+                  : 'Upload Gallery Images'}
+              </span>
+            </button>
+          </div>
+
+          <div className="admin-multi-image__url-row">
+            <input
+              id={id}
+              type="url"
+              className="admin-input"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  handleAddUrl()
+                }
+              }}
+              placeholder="Or paste image URL (https://…) and press Add"
+            />
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={handleAddUrl}
+            >
+              Add URL
+            </button>
+          </div>
+        </div>
+      </div>
+    </AdminFieldWrapper>
+  )
+}

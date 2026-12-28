@@ -196,6 +196,10 @@ export const projects = pgTable('projects', {
   featured: boolean('featured').notNull().default(false),
   active: boolean('active').notNull().default(true),
   image: text('image'),
+  images: text('images')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   category: text('category'),
   order: integer('order').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true })

@@ -34,7 +34,7 @@ import {
   type SpecializationFormValues,
 } from '../lib/validators'
 import { Icon } from './Icon'
-import { AdminFieldWrapper, AdminImageField } from './admin/AdminField'
+import { AdminFieldWrapper, AdminImageField, AdminMultiImageField } from './admin/AdminField'
 import { ContactDetailsForm } from './admin/ContactDetailsForm'
 import { CrudManager } from './admin/CrudManager'
 import { DashboardOverview, type AdminSectionId } from './admin/DashboardOverview'
@@ -204,6 +204,7 @@ export function AdminPanel() {
                 description: '',
                 tech: '',
                 image: '',
+                images: [],
                 liveUrl: '',
                 repoUrl: '',
                 featured: false,
@@ -216,6 +217,9 @@ export function AdminPanel() {
               description: p.description,
               tech: (p.tech ?? []).join(', '),
               image: p.image ?? '',
+              images: Array.isArray((p as { images?: string[] }).images)
+                ? (p as { images?: string[] }).images!
+                : [],
               liveUrl: p.liveUrl ?? '',
               repoUrl: p.repoUrl ?? '',
               featured: p.featured,
@@ -227,6 +231,7 @@ export function AdminPanel() {
               description: f.description.trim(),
               tech: parseCommaOrLineList(f.tech),
               image: f.image.trim() || undefined,
+              images: f.images,
               liveUrl: f.liveUrl.trim() || undefined,
               repoUrl: f.repoUrl.trim() || undefined,
               featured: f.featured,
@@ -291,10 +296,19 @@ export function AdminPanel() {
                 <div className="admin-form-span-2">
                   <AdminImageField
                     id="proj-image"
-                    label="Project Image"
+                    label="Cover Image"
                     value={form.image}
                     onChange={(url) => setField('image', url)}
                     error={errors.image}
+                  />
+                </div>
+
+                <div className="admin-form-span-2">
+                  <AdminMultiImageField
+                    id="proj-images"
+                    label="Gallery Images (Multiple)"
+                    value={form.images}
+                    onChange={(urls) => setField('images', urls)}
                   />
                 </div>
 

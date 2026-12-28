@@ -3740,3 +3740,30 @@
   margin: 8px 0;
   color: var(--color-text-secondary);
 }
+
+
+/* ==========================================================================
+   Admin Multi-Image Upload
+   ========================================================================== */
+
+.admin-multi-image {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.admin-multi-image__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+}
+
+.admin-multi-image__url-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.admin-multi-image__url-row .admin-input {
+  flex: 1;
+}

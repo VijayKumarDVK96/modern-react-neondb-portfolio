@@ -69,6 +69,7 @@ export type ProjectFormValues = {
   description: string
   tech: string
   image: string
+  images: string[]
   liveUrl: string
   repoUrl: string
   featured: boolean

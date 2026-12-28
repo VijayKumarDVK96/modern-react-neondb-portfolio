@@ -210,6 +210,7 @@ app.post('/projects', async (c) => {
     featured?: boolean
     active?: boolean
     image?: string
+    images?: string[]
     category?: string
     order?: number
   }>()
@@ -229,6 +230,7 @@ app.post('/projects', async (c) => {
       featured: body.featured ?? false,
       active: body.active ?? true,
       image: body.image ?? null,
+      images: Array.isArray(body.images) ? body.images : [],
       category: body.category ?? null,
       order: body.order ?? 0,
     })
@@ -255,6 +257,7 @@ app.patch('/projects/:id', async (c) => {
     featured: boolean
     active: boolean
     image: string | null
+    images: string[]
     category: string | null
     order: number
   }>>()
@@ -271,6 +274,7 @@ app.patch('/projects/:id', async (c) => {
       featured: body.featured,
       active: body.active,
       image: body.image,
+      images: body.images,
       category: body.category,
       order: body.order,
     })
