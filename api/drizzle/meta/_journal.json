@@ -43,6 +43,13 @@
       "when": 1797601920701,
       "tag": "0005_amusing_tyger_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798461679386,
+      "tag": "0006_rapid_eternals",
+      "breakpoints": true
     }
   ]
 }

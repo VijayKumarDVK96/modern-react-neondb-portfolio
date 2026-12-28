@@ -250,6 +250,7 @@ export const api = {
     featured?: boolean
     active?: boolean
     image?: string
+    images?: string[]
     category?: string
     order?: number
   }) =>
@@ -267,7 +268,9 @@ export const api = {
     repoUrl?: string | null
     liveUrl?: string | null
     featured?: boolean | null
+    active?: boolean | null
     image?: string | null
+    images?: string[] | null
     category?: string | null
     order?: number | null
   }) =>
