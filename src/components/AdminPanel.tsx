@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { RichTextEditor } from './RichTextEditor'
 import {
   useCertifications,
   useContact,
@@ -244,7 +245,9 @@ export function AdminPanel() {
                       <span className="admin-dash-badge admin-dash-badge--inactive">Inactive</span>
                     )}
                   </div>
-                  <p className="admin-card-desc">{p.description}</p>
+                  <p className="admin-card-desc">
+                    {p.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}
+                  </p>
                 </div>
               </div>
             )}
@@ -277,12 +280,10 @@ export function AdminPanel() {
                     required
                     error={errors.description}
                   >
-                    <textarea
+                    <RichTextEditor
                       id="proj-desc"
-                      className="admin-textarea"
-                      rows={3}
                       value={form.description}
-                      onChange={(e) => setField('description', e.target.value)}
+                      onChange={(html) => setField('description', html)}
                     />
                   </AdminFieldWrapper>
                 </div>

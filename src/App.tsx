@@ -29,6 +29,11 @@ const UnAuthorizedPage = lazy(() =>
     default: m.UnAuthorizedPage,
   })),
 )
+const ProjectDetailPage = lazy(() =>
+  import('./components/ProjectDetailPage').then((m) => ({
+    default: m.ProjectDetailPage,
+  })),
+)
 import { Icon } from './components/Icon'
 import { useSceneStore } from './store/sceneStore'
 import { createScroll } from './motion/scroll'
@@ -74,6 +79,7 @@ export default function App() {
               }
             />
             <Route path="/unauthorized" element={<UnAuthorizedPage />} />
+            <Route path="/projects/:id" element={<ProjectDetailPage />} />
             <Route path="/*" element={<Portfolio />} />
           </Routes>
         </Suspense>
