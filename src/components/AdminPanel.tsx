@@ -384,22 +384,10 @@ export function AdminPanel() {
                 <section className="admin-form-section">
                   <div className="admin-form-section__head">
                     <h4>Visibility &amp; Status</h4>
-                    <p>Control whether this project is highlighted and visible on your portfolio.</p>
+                    <p>Control whether this project is visible on your portfolio.</p>
                   </div>
 
                   <div className="admin-toggle-grid">
-                    <label className={`admin-toggle-card ${form.featured ? 'is-checked' : ''}`}>
-                      <input
-                        type="checkbox"
-                        checked={form.featured}
-                        onChange={(e) => setField('featured', e.target.checked)}
-                      />
-                      <div>
-                        <strong>Featured project</strong>
-                        <span>Highlight this project prominently in Selected Work.</span>
-                      </div>
-                    </label>
-
                     <label className={`admin-toggle-card ${form.active ? 'is-checked' : ''}`}>
                       <input
                         type="checkbox"

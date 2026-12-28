@@ -7,7 +7,11 @@ import { Icon } from './Icon'
 import { TiltCard } from './TiltCard'
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  const withoutTags = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (typeof document === 'undefined') return withoutTags
+  const txt = document.createElement('textarea')
+  txt.innerHTML = withoutTags
+  return txt.value
 }
 
 export function Projects() {

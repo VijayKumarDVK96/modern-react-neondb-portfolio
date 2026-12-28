@@ -111,12 +111,15 @@ export function Certifications() {
             ) : (
               <div className="certs-grid">
                 {filtered.map((cert: Certification, idx: number) => {
-                  const hasPhoto = Boolean(cert.image) || IMAGE_EXT_RE.test(cert.url)
+                  const previewUrl =
+                    cert.image || (IMAGE_EXT_RE.test(cert.url) ? cert.url : null)
+                  const hasPhoto = Boolean(previewUrl)
                   const accent = ISSUER_ACCENTS[cert.issuer] ?? 'var(--color-accent-primary)'
 
                   return (
                     <m.div
                       key={cert.id}
+                      className="cert-slot"
                       variants={reveal}
                       custom={idx}
                       initial="hidden"
@@ -128,40 +131,67 @@ export function Certifications() {
                           className="cert-card"
                           style={{ '--cert-accent': accent } as React.CSSProperties}
                         >
-                          <div className="cert-card__head">
-                            <span className="cert-card__issuer">{cert.issuer}</span>
-                            <time className="cert-card__date">{cert.date}</time>
-                          </div>
-
-                          <h3 className="cert-card__title">{cert.name}</h3>
-
-                          {cert.credentialId && (
-                            <p className="cert-card__id">ID: {cert.credentialId}</p>
-                          )}
-
-                          <div className="cert-card__actions">
-                            {hasPhoto && (
+                          <div className="cert-card__media">
+                            {previewUrl ? (
                               <button
                                 type="button"
-                                className="btn btn--secondary btn--sm"
+                                className="cert-card__media-btn"
+                                aria-label={`Preview ${cert.name}`}
                                 onClick={(e) => {
                                   triggerRef.current = e.currentTarget
                                   setPreviewCert(cert)
                                 }}
                               >
-                                <Icon name="FaExpand" size={12} />
-                                <span>Preview</span>
+                                <img
+                                  src={previewUrl}
+                                  alt={`${cert.name} certificate`}
+                                  loading="lazy"
+                                />
                               </button>
+                            ) : (
+                              <div className="cert-card__placeholder" aria-hidden="true">
+                                <Icon name="FaAward" size={28} />
+                                <span>{cert.issuer}</span>
+                              </div>
                             )}
-                            <a
-                              href={cert.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="btn btn--ghost btn--sm"
-                            >
-                              <span>Verify Credential</span>
-                              <Icon name="FaArrowUpRightFromSquare" size={12} />
-                            </a>
+                          </div>
+
+                          <div className="cert-card__body">
+                            <div className="cert-card__head">
+                              <span className="cert-card__issuer">{cert.issuer}</span>
+                              <time className="cert-card__date">{cert.date}</time>
+                            </div>
+
+                            <h3 className="cert-card__title">{cert.name}</h3>
+
+                            {cert.credentialId && (
+                              <p className="cert-card__id">ID: {cert.credentialId}</p>
+                            )}
+
+                            <div className="cert-card__actions">
+                              {hasPhoto && (
+                                <button
+                                  type="button"
+                                  className="btn btn--secondary btn--sm"
+                                  onClick={(e) => {
+                                    triggerRef.current = e.currentTarget
+                                    setPreviewCert(cert)
+                                  }}
+                                >
+                                  <Icon name="FaExpand" size={12} />
+                                  <span>Preview</span>
+                                </button>
+                              )}
+                              <a
+                                href={cert.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn btn--ghost btn--sm"
+                              >
+                                <span>Verify</span>
+                                <Icon name="FaArrowUpRightFromSquare" size={12} />
+                              </a>
+                            </div>
                           </div>
                         </article>
                       </TiltCard>

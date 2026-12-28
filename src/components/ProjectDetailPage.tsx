@@ -115,115 +115,80 @@ export function ProjectDetailPage() {
           <header className="project-detail__header">
             <span className="project-detail__category">{project.category}</span>
             <h1 className="project-detail__title">{project.title}</h1>
-
-            <div className="project-detail__actions">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn--primary"
-                >
-                  <Icon name="FaArrowUpRightFromSquare" size={14} />
-                  <span>Live Demo</span>
-                </a>
-              )}
-              {project.repoUrl && (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn--secondary"
-                >
-                  <Icon name="FaGithub" size={15} />
-                  <span>Source Code</span>
-                </a>
-              )}
-            </div>
           </header>
 
-          {galleryImages.length > 0 && (
-            <section
-              className={`ecom-gallery ${galleryImages.length > 1 ? 'has-thumbs' : ''}`}
-              aria-label="Project image gallery"
-            >
-              {galleryImages.length > 1 && (
-                <div className="ecom-gallery__rail" role="tablist" aria-label="Gallery thumbnails">
-                  {galleryImages.map((imgUrl, idx) => (
-                    <button
-                      key={`${imgUrl}-${idx}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={idx === slideIndex}
-                      className={`ecom-gallery__thumb ${idx === slideIndex ? 'is-active' : ''}`}
-                      onClick={() => setSlideIndex(idx)}
-                      onMouseEnter={() => setSlideIndex(idx)}
-                    >
-                      <img src={imgUrl} alt={`${project.title} preview ${idx + 1}`} />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <div className="ecom-gallery__stage">
-                <button
-                  type="button"
-                  className="ecom-gallery__zoom-trigger"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="Open image in fullscreen lightbox"
+          <div className="project-detail__hero-grid">
+            <div className="project-detail__hero-main">
+              {galleryImages.length > 0 && (
+                <section
+                  className={`ecom-gallery ${galleryImages.length > 1 ? 'has-thumbs' : ''}`}
+                  aria-label="Project image gallery"
                 >
-                  <img
-                    src={activeImage ?? undefined}
-                    alt={`${project.title} screenshot ${slideIndex + 1}`}
-                    className="ecom-gallery__image"
-                  />
-                  <span className="ecom-gallery__zoom-badge">
-                    <Icon name="FaExpand" size={12} />
-                    <span>Click to zoom</span>
-                  </span>
-                </button>
+                  {galleryImages.length > 1 && (
+                    <div className="ecom-gallery__rail" role="tablist" aria-label="Gallery thumbnails">
+                      {galleryImages.map((imgUrl, idx) => (
+                        <button
+                          key={`${imgUrl}-${idx}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === slideIndex}
+                          className={`ecom-gallery__thumb ${idx === slideIndex ? 'is-active' : ''}`}
+                          onClick={() => setSlideIndex(idx)}
+                          onMouseEnter={() => setSlideIndex(idx)}
+                        >
+                          <img src={imgUrl} alt={`${project.title} preview ${idx + 1}`} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-                {galleryImages.length > 1 && (
-                  <>
+                  <div className="ecom-gallery__stage">
                     <button
                       type="button"
-                      className="ecom-gallery__arrow ecom-gallery__arrow--prev"
-                      onClick={prevSlide}
-                      aria-label="Previous image"
+                      className="ecom-gallery__zoom-trigger"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label="Open image in fullscreen lightbox"
                     >
-                      <Icon name="FaChevronLeft" size={16} />
+                      <img
+                        src={activeImage ?? undefined}
+                        alt={`${project.title} screenshot ${slideIndex + 1}`}
+                        className="ecom-gallery__image"
+                      />
+                      <span className="ecom-gallery__zoom-badge">
+                        <Icon name="FaExpand" size={12} />
+                        <span>Click to zoom</span>
+                      </span>
                     </button>
-                    <button
-                      type="button"
-                      className="ecom-gallery__arrow ecom-gallery__arrow--next"
-                      onClick={nextSlide}
-                      aria-label="Next image"
-                    >
-                      <Icon name="FaChevronRight" size={16} />
-                    </button>
-                    <span className="ecom-gallery__counter">
-                      {slideIndex + 1} / {galleryImages.length}
-                    </span>
-                  </>
-                )}
-              </div>
-            </section>
-          )}
 
-          <div className="project-detail__grid">
-            <div className="project-detail__content">
-              <h2 className="project-detail__section-heading">Overview</h2>
-              {isHtmlContent(project.description) ? (
-                <div
-                  className="project-detail__richtext"
-                  dangerouslySetInnerHTML={{ __html: project.description }}
-                />
-              ) : (
-                <p className="project-detail__text">{project.description}</p>
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          className="ecom-gallery__arrow ecom-gallery__arrow--prev"
+                          onClick={prevSlide}
+                          aria-label="Previous image"
+                        >
+                          <Icon name="FaChevronLeft" size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="ecom-gallery__arrow ecom-gallery__arrow--next"
+                          onClick={nextSlide}
+                          aria-label="Next image"
+                        >
+                          <Icon name="FaChevronRight" size={16} />
+                        </button>
+                        <span className="ecom-gallery__counter">
+                          {slideIndex + 1} / {galleryImages.length}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </section>
               )}
             </div>
 
-            <aside className="project-detail__sidebar">
+            <aside className="project-detail__hero-side">
               <div className="project-detail__meta-card">
                 <h2 className="project-detail__section-heading">Tech Stack</h2>
                 <ul className="tech-tags">
@@ -231,8 +196,47 @@ export function ProjectDetailPage() {
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
+
+                {(project.liveUrl || project.repoUrl) && (
+                  <div className="project-detail__meta-actions">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn--primary"
+                      >
+                        <Icon name="FaArrowUpRightFromSquare" size={14} />
+                        <span>Live Demo</span>
+                      </a>
+                    )}
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn--secondary"
+                      >
+                        <Icon name="FaGithub" size={15} />
+                        <span>Source Code</span>
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </aside>
+          </div>
+
+          <div className="project-detail__content">
+            <h2 className="project-detail__section-heading">Overview</h2>
+            {isHtmlContent(project.description) ? (
+              <div
+                className="project-detail__richtext"
+                dangerouslySetInnerHTML={{ __html: project.description }}
+              />
+            ) : (
+              <p className="project-detail__text">{project.description}</p>
+            )}
           </div>
         </article>
       </div>

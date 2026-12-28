@@ -11,6 +11,7 @@ import { Certifications } from './components/Certifications'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { FloatingDock } from './components/FloatingDock'
+import { ScrollToTopButton } from './components/ScrollToTopButton'
 import { useSession } from './lib/auth'
 
 const AuthPanel = lazy(() =>
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="/*" element={<Portfolio />} />
           </Routes>
         </Suspense>
+        <ScrollToTopButton />
       </MotionConfig>
     </LazyMotion>
   )

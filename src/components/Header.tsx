@@ -50,7 +50,7 @@ export function Header() {
     headingId: string,
   ) {
     setOpen(false)
-    if (location.pathname === '/' && !location.hash) {
+    if (location.pathname === '/') {
       e.preventDefault()
       scrollToTarget(href)
       const heading = document.getElementById(headingId)
@@ -115,7 +115,7 @@ export function Header() {
               href="#contact"
               className="btn btn--primary btn--sm site-header__cta"
               onClick={(e) => {
-                if (location.pathname === '/' && !location.hash) {
+                if (location.pathname === '/') {
                   e.preventDefault()
                   scrollToTarget('#contact')
                 }
