@@ -37,7 +37,7 @@ export function Projects() {
         <header className="section__header">
           <span className="section__eyebrow">02 / Selected Work</span>
           <h2 id="projects-heading" className="section__title">
-            Selected Projects
+            Projects
           </h2>
           <p className="section__subtitle">
             Production systems engineered across recruitment, education, travel, and FinOps.
