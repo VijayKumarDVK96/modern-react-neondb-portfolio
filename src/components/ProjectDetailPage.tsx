@@ -44,6 +44,12 @@ export function ProjectDetailPage() {
   }, [id])
 
   useEffect(() => {
+    if (slideIndex >= galleryImages.length && galleryImages.length > 0) {
+      setSlideIndex(0)
+    }
+  }, [galleryImages.length, slideIndex])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && lightboxOpen) {
         setLightboxOpen(false)
@@ -137,22 +143,43 @@ export function ProjectDetailPage() {
           </header>
 
           {galleryImages.length > 0 && (
-            <section className="project-slider" aria-label="Project gallery">
-              <div className="project-slider__stage">
+            <section
+              className={`ecom-gallery ${galleryImages.length > 1 ? 'has-thumbs' : ''}`}
+              aria-label="Project image gallery"
+            >
+              {galleryImages.length > 1 && (
+                <div className="ecom-gallery__rail" role="tablist" aria-label="Gallery thumbnails">
+                  {galleryImages.map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === slideIndex}
+                      className={`ecom-gallery__thumb ${idx === slideIndex ? 'is-active' : ''}`}
+                      onClick={() => setSlideIndex(idx)}
+                      onMouseEnter={() => setSlideIndex(idx)}
+                    >
+                      <img src={imgUrl} alt={`${project.title} preview ${idx + 1}`} />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="ecom-gallery__stage">
                 <button
                   type="button"
-                  className="project-slider__zoom-trigger"
+                  className="ecom-gallery__zoom-trigger"
                   onClick={() => setLightboxOpen(true)}
-                  aria-label="Open image in lightbox"
+                  aria-label="Open image in fullscreen lightbox"
                 >
                   <img
                     src={activeImage ?? undefined}
                     alt={`${project.title} screenshot ${slideIndex + 1}`}
-                    className="project-slider__image"
+                    className="ecom-gallery__image"
                   />
-                  <span className="project-slider__zoom-badge">
-                    <Icon name="FaExpand" size={13} />
-                    <span>View Fullscreen</span>
+                  <span className="ecom-gallery__zoom-badge">
+                    <Icon name="FaExpand" size={12} />
+                    <span>Click to zoom</span>
                   </span>
                 </button>
 
@@ -160,7 +187,7 @@ export function ProjectDetailPage() {
                   <>
                     <button
                       type="button"
-                      className="project-slider__arrow project-slider__arrow--prev"
+                      className="ecom-gallery__arrow ecom-gallery__arrow--prev"
                       onClick={prevSlide}
                       aria-label="Previous image"
                     >
@@ -168,35 +195,18 @@ export function ProjectDetailPage() {
                     </button>
                     <button
                       type="button"
-                      className="project-slider__arrow project-slider__arrow--next"
+                      className="ecom-gallery__arrow ecom-gallery__arrow--next"
                       onClick={nextSlide}
                       aria-label="Next image"
                     >
                       <Icon name="FaChevronRight" size={16} />
                     </button>
-                    <span className="project-slider__counter">
+                    <span className="ecom-gallery__counter">
                       {slideIndex + 1} / {galleryImages.length}
                     </span>
                   </>
                 )}
               </div>
-
-              {galleryImages.length > 1 && (
-                <div className="project-slider__thumbs" role="tablist" aria-label="Image thumbnails">
-                  {galleryImages.map((imgUrl, idx) => (
-                    <button
-                      key={`${imgUrl}-${idx}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={idx === slideIndex}
-                      className={`project-slider__thumb ${idx === slideIndex ? 'is-active' : ''}`}
-                      onClick={() => setSlideIndex(idx)}
-                    >
-                      <img src={imgUrl} alt={`${project.title} thumbnail ${idx + 1}`} />
-                    </button>
-                  ))}
-                </div>
-              )}
             </section>
           )}
 
@@ -235,14 +245,20 @@ export function ProjectDetailPage() {
           aria-label="Image lightbox"
           onClick={() => setLightboxOpen(false)}
         >
-          <button
-            type="button"
-            className="project-lightbox__close"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close lightbox"
-          >
-            <Icon name="FaXmark" size={20} />
-          </button>
+          <div className="project-lightbox__topbar" onClick={(e) => e.stopPropagation()}>
+            <span className="project-lightbox__title">{project.title}</span>
+            <span className="project-lightbox__counter">
+              {slideIndex + 1} / {galleryImages.length}
+            </span>
+            <button
+              type="button"
+              className="project-lightbox__close"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close lightbox"
+            >
+              <Icon name="FaXmark" size={18} />
+            </button>
+          </div>
 
           <div className="project-lightbox__content" onClick={(e) => e.stopPropagation()}>
             <img
@@ -255,7 +271,7 @@ export function ProjectDetailPage() {
               <>
                 <button
                   type="button"
-                  className="project-slider__arrow project-slider__arrow--prev"
+                  className="ecom-gallery__arrow ecom-gallery__arrow--prev"
                   onClick={prevSlide}
                   aria-label="Previous image"
                 >
@@ -263,18 +279,31 @@ export function ProjectDetailPage() {
                 </button>
                 <button
                   type="button"
-                  className="project-slider__arrow project-slider__arrow--next"
+                  className="ecom-gallery__arrow ecom-gallery__arrow--next"
                   onClick={nextSlide}
                   aria-label="Next image"
                 >
                   <Icon name="FaChevronRight" size={18} />
                 </button>
-                <span className="project-slider__counter">
-                  {slideIndex + 1} / {galleryImages.length}
-                </span>
               </>
             )}
           </div>
+
+          {galleryImages.length > 1 && (
+            <div className="project-lightbox__strip" onClick={(e) => e.stopPropagation()}>
+              {galleryImages.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-lb-${idx}`}
+                  type="button"
+                  className={`ecom-gallery__thumb ${idx === slideIndex ? 'is-active' : ''}`}
+                  onClick={() => setSlideIndex(idx)}
+                  aria-label={`View image ${idx + 1}`}
+                >
+                  <img src={imgUrl} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

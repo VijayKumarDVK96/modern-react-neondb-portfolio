@@ -257,117 +257,163 @@ export function AdminPanel() {
               </div>
             )}
             renderForm={({ form, setField, errors }) => (
-              <>
-                <AdminFieldWrapper id="proj-title" label="Project Title" required error={errors.title}>
-                  <input
-                    id="proj-title"
-                    className="admin-input"
-                    value={form.title}
-                    onChange={(e) => setField('title', e.target.value)}
-                    placeholder="Kukulkan — Recruitment & Staffing Platform"
-                  />
-                </AdminFieldWrapper>
+              <div className="admin-project-form admin-form-span-2">
+                <section className="admin-form-section">
+                  <div className="admin-form-section__head">
+                    <h4>Basic Information</h4>
+                    <p>Title, category badge, and rich project overview shown on the detail page.</p>
+                  </div>
 
-                <AdminFieldWrapper id="proj-category" label="Category" error={errors.category}>
-                  <input
-                    id="proj-category"
-                    className="admin-input"
-                    value={form.category}
-                    onChange={(e) => setField('category', e.target.value)}
-                    placeholder="Job Portal, SaaS, FinOps…"
-                  />
-                </AdminFieldWrapper>
+                  <div className="admin-form-section__grid">
+                    <AdminFieldWrapper id="proj-title" label="Project Title" required error={errors.title}>
+                      <input
+                        id="proj-title"
+                        className="admin-input"
+                        value={form.title}
+                        onChange={(e) => setField('title', e.target.value)}
+                        placeholder="Kukulkan — Recruitment & Staffing Platform"
+                      />
+                    </AdminFieldWrapper>
 
-                <div className="admin-form-span-2">
-                  <AdminFieldWrapper
-                    id="proj-desc"
-                    label="Description"
-                    required
-                    error={errors.description}
-                  >
-                    <RichTextEditor
-                      id="proj-desc"
-                      value={form.description}
-                      onChange={(html) => setField('description', html)}
+                    <AdminFieldWrapper id="proj-category" label="Category" error={errors.category}>
+                      <input
+                        id="proj-category"
+                        className="admin-input"
+                        value={form.category}
+                        onChange={(e) => setField('category', e.target.value)}
+                        placeholder="Job Portal, SaaS, FinOps…"
+                      />
+                    </AdminFieldWrapper>
+
+                    <div className="admin-form-span-2">
+                      <AdminFieldWrapper
+                        id="proj-desc"
+                        label="Description"
+                        required
+                        error={errors.description}
+                      >
+                        <RichTextEditor
+                          id="proj-desc"
+                          value={form.description}
+                          onChange={(html) => setField('description', html)}
+                        />
+                      </AdminFieldWrapper>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="admin-form-section">
+                  <div className="admin-form-section__head">
+                    <div className="admin-form-section__title-row">
+                      <h4>Media &amp; Gallery</h4>
+                      <span className="admin-count-pill">
+                        {(form.image ? 1 : 0) + form.images.length} image
+                        {(form.image ? 1 : 0) + form.images.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    <p>Cover image appears on the project card; gallery images power the e-commerce slider &amp; lightbox.</p>
+                  </div>
+
+                  <div className="admin-form-section__stack">
+                    <AdminImageField
+                      id="proj-image"
+                      label="Cover Image"
+                      value={form.image}
+                      onChange={(url) => setField('image', url)}
+                      error={errors.image}
                     />
-                  </AdminFieldWrapper>
-                </div>
 
-                <div className="admin-form-span-2">
-                  <AdminImageField
-                    id="proj-image"
-                    label="Cover Image"
-                    value={form.image}
-                    onChange={(url) => setField('image', url)}
-                    error={errors.image}
-                  />
-                </div>
+                    <div className="admin-form-divider" />
 
-                <div className="admin-form-span-2">
-                  <AdminMultiImageField
-                    id="proj-images"
-                    label="Gallery Images (Multiple)"
-                    value={form.images}
-                    onChange={(urls) => setField('images', urls)}
-                  />
-                </div>
-
-                <div className="admin-form-span-2">
-                  <AdminFieldWrapper
-                    id="proj-tech"
-                    label="Technologies (comma-separated)"
-                    error={errors.tech}
-                  >
-                    <input
-                      id="proj-tech"
-                      className="admin-input"
-                      value={form.tech}
-                      onChange={(e) => setField('tech', e.target.value)}
-                      placeholder="React, TypeScript, Laravel, MySQL"
+                    <AdminMultiImageField
+                      id="proj-images"
+                      label="Gallery Images (Multiple)"
+                      value={form.images}
+                      onChange={(urls) => setField('images', urls)}
                     />
-                  </AdminFieldWrapper>
-                </div>
+                  </div>
+                </section>
 
-                <AdminFieldWrapper id="proj-live" label="Live Demo URL" error={errors.liveUrl}>
-                  <input
-                    id="proj-live"
-                    type="url"
-                    className="admin-input"
-                    value={form.liveUrl}
-                    onChange={(e) => setField('liveUrl', e.target.value)}
-                    placeholder="https://example.com"
-                  />
-                </AdminFieldWrapper>
+                <section className="admin-form-section">
+                  <div className="admin-form-section__head">
+                    <h4>Tech Stack &amp; Links</h4>
+                    <p>Technologies used and external links displayed on both card and detail page.</p>
+                  </div>
 
-                <AdminFieldWrapper id="proj-repo" label="Source Code URL" error={errors.repoUrl}>
-                  <input
-                    id="proj-repo"
-                    type="url"
-                    className="admin-input"
-                    value={form.repoUrl}
-                    onChange={(e) => setField('repoUrl', e.target.value)}
-                    placeholder="https://github.com/..."
-                  />
-                </AdminFieldWrapper>
+                  <div className="admin-form-section__grid">
+                    <div className="admin-form-span-2">
+                      <AdminFieldWrapper
+                        id="proj-tech"
+                        label="Technologies (comma-separated)"
+                        error={errors.tech}
+                      >
+                        <input
+                          id="proj-tech"
+                          className="admin-input"
+                          value={form.tech}
+                          onChange={(e) => setField('tech', e.target.value)}
+                          placeholder="React, TypeScript, Laravel, MySQL"
+                        />
+                      </AdminFieldWrapper>
+                    </div>
 
-                <label className="admin-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={form.featured}
-                    onChange={(e) => setField('featured', e.target.checked)}
-                  />
-                  <span>Featured project</span>
-                </label>
+                    <AdminFieldWrapper id="proj-live" label="Live Demo URL" error={errors.liveUrl}>
+                      <input
+                        id="proj-live"
+                        type="url"
+                        className="admin-input"
+                        value={form.liveUrl}
+                        onChange={(e) => setField('liveUrl', e.target.value)}
+                        placeholder="https://example.com"
+                      />
+                    </AdminFieldWrapper>
 
-                <label className="admin-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={form.active}
-                    onChange={(e) => setField('active', e.target.checked)}
-                  />
-                  <span>Active (visible on site)</span>
-                </label>
-              </>
+                    <AdminFieldWrapper id="proj-repo" label="Source Code URL" error={errors.repoUrl}>
+                      <input
+                        id="proj-repo"
+                        type="url"
+                        className="admin-input"
+                        value={form.repoUrl}
+                        onChange={(e) => setField('repoUrl', e.target.value)}
+                        placeholder="https://github.com/..."
+                      />
+                    </AdminFieldWrapper>
+                  </div>
+                </section>
+
+                <section className="admin-form-section">
+                  <div className="admin-form-section__head">
+                    <h4>Visibility &amp; Status</h4>
+                    <p>Control whether this project is highlighted and visible on your portfolio.</p>
+                  </div>
+
+                  <div className="admin-toggle-grid">
+                    <label className={`admin-toggle-card ${form.featured ? 'is-checked' : ''}`}>
+                      <input
+                        type="checkbox"
+                        checked={form.featured}
+                        onChange={(e) => setField('featured', e.target.checked)}
+                      />
+                      <div>
+                        <strong>Featured project</strong>
+                        <span>Highlight this project prominently in Selected Work.</span>
+                      </div>
+                    </label>
+
+                    <label className={`admin-toggle-card ${form.active ? 'is-checked' : ''}`}>
+                      <input
+                        type="checkbox"
+                        checked={form.active}
+                        onChange={(e) => setField('active', e.target.checked)}
+                      />
+                      <div>
+                        <strong>Active (Visible)</strong>
+                        <span>Uncheck to hide this project without deleting it.</span>
+                      </div>
+                    </label>
+                  </div>
+                </section>
+              </div>
             )}
           />
         )}

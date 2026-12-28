@@ -3767,3 +3767,371 @@
 .admin-multi-image__url-row .admin-input {
   flex: 1;
 }
+
+
+/* ==========================================================================
+   E-Commerce Product Gallery & Lightbox (Project Detail Page)
+   ========================================================================== */
+
+.ecom-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-10);
+}
+
+.ecom-gallery__rail {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: 4px;
+  order: 2;
+}
+
+.ecom-gallery__stage {
+  position: relative;
+  order: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  aspect-ratio: 16 / 10;
+  max-height: 580px;
+  width: 100%;
+  box-shadow: var(--shadow-1);
+}
+
+@media (min-width: 900px) {
+  .ecom-gallery.has-thumbs {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ecom-gallery__rail {
+    order: 1;
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+    max-height: 580px;
+    padding-bottom: 0;
+    padding-right: 4px;
+  }
+
+  .ecom-gallery__stage {
+    order: 2;
+  }
+}
+
+.ecom-gallery__thumb {
+  flex: 0 0 88px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  border: 2px solid var(--color-border-subtle);
+  background: var(--color-surface-card);
+  cursor: pointer;
+  opacity: 0.65;
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.ecom-gallery__thumb:hover {
+  opacity: 0.95;
+}
+
+.ecom-gallery__thumb.is-active {
+  opacity: 1;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+.ecom-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ecom-gallery__zoom-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.ecom-gallery__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms var(--ease-out);
+}
+
+.ecom-gallery__zoom-trigger:hover .ecom-gallery__image {
+  transform: scale(1.02);
+}
+
+.ecom-gallery__zoom-badge {
+  position: absolute;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-xl);
+  background: rgba(9, 9, 11, 0.8);
+  color: #ffffff;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  backdrop-filter: blur(8px);
+}
+
+.ecom-gallery__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 9, 11, 0.72);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  z-index: 2;
+  transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+
+.ecom-gallery__arrow:hover {
+  background: rgba(9, 9, 11, 0.94);
+  border-color: var(--color-accent-primary);
+}
+
+.ecom-gallery__arrow--prev {
+  left: var(--space-4);
+}
+
+.ecom-gallery__arrow--next {
+  right: var(--space-4);
+}
+
+.ecom-gallery__counter {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  padding: 5px 11px;
+  border-radius: var(--radius-xl);
+  background: rgba(9, 9, 11, 0.8);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+
+/* Lightbox enhancements */
+.project-lightbox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.project-lightbox__topbar {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: #ffffff;
+}
+
+.project-lightbox__title {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: auto;
+}
+
+.project-lightbox__counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.project-lightbox__close {
+  position: static;
+  width: 40px;
+  height: 40px;
+}
+
+.project-lightbox__content {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.project-lightbox__image {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.project-lightbox__strip {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.project-lightbox__strip .ecom-gallery__thumb {
+  flex: 0 0 72px;
+  height: 48px;
+}
+
+/* ==========================================================================
+   Admin Project Form Redesign (Sectioned Cards & Toggle Controls)
+   ========================================================================== */
+
+.admin-project-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.admin-form-section {
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.admin-form-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.admin-form-section__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-form-section__head h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.admin-form-section__head p {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.admin-count-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-accent-cyan);
+}
+
+.admin-form-section__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 720px) {
+  .admin-form-section__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-form-section__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.admin-form-divider {
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+
+.admin-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .admin-toggle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-toggle-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface-strong);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard);
+}
+
+.admin-toggle-card.is-checked {
+  border-color: var(--color-accent-primary);
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.admin-toggle-card input[type='checkbox'] {
+  margin-top: 3px;
+  accent-color: var(--color-accent-primary);
+}
+
+.admin-toggle-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.admin-toggle-card span {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
