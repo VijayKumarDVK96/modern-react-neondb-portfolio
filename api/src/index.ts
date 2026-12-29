@@ -168,6 +168,31 @@ app.patch('/auth/password', async (c) => {
   return c.json({ updated: true })
 })
 
+function extractStorageKey(value: string | null | undefined): string | null {
+  if (!value) return null
+  if (value.startsWith('/api/public/assets/')) {
+    return decodeURIComponent(value.slice('/api/public/assets/'.length))
+  }
+  try {
+    const u = new URL(value)
+    const prefix = `/${BUCKET}/`
+    const idx = u.pathname.indexOf(prefix)
+    if (idx !== -1) {
+      const key = decodeURIComponent(u.pathname.slice(idx + prefix.length))
+      if (key.startsWith('uploads/')) return key
+    }
+  } catch {
+    // Not a full URL
+  }
+  return null
+}
+
+function normalizeProjectImage<T extends { image: string | null }>(row: T): T {
+  const key = extractStorageKey(row.image)
+  if (!key) return row
+  return { ...row, image: `/api/public/assets/${key}` }
+}
+
 /** Public: list portfolio projects. */
 app.get('/projects', async (c) => {
   const includeInactive = c.req.query('includeInactive') === 'true'
@@ -177,7 +202,7 @@ app.get('/projects', async (c) => {
     : await query
         .where(eq(schema.projects.active, true))
         .orderBy(desc(schema.projects.order), asc(schema.projects.id))
-  return c.json(rows)
+  return c.json(rows.map(normalizeProjectImage))
 })
 
 /** Public: read one project. */
@@ -192,7 +217,7 @@ app.get('/projects/:id', async (c) => {
     .limit(1)
 
   if (!row) return c.json({ error: 'Not found' }, 404)
-  return c.json(row)
+  return c.json(normalizeProjectImage(row))
 })
 
 /** Auth required: create a project owned by the caller. */
@@ -338,7 +363,18 @@ app.post('/assets', async (c) => {
     })
     .returning()
 
-  return c.json({ ...row, url: await presignedUrl(key) }, 201)
+  return c.json({ ...row, url: `/api/public/assets/${key}` }, 201)
+})
+
+/** Public: redirect to a fresh presigned URL for uploaded assets. */
+app.get('/public/assets/*', async (c) => {
+  const rawPath = c.req.path.replace(/^\/(?:api\/)?public\/assets\//, '')
+  const key = decodeURIComponent(rawPath)
+  if (!key.startsWith('uploads/')) {
+    return c.json({ error: 'Forbidden' }, 403)
+  }
+  const url = await presignedUrl(key, 3600)
+  return c.redirect(url, 302)
 })
 
 /** Auth required: list stored assets with presigned read URLs. */
