@@ -26,14 +26,6 @@ function cleanCopy(text: string): string {
   return text.replace(/[\u2013\u2014]/g, ', ').replace(/-/g, ' ')
 }
 
-function stripHtml(html: string): string {
-  const withoutTags = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (typeof document === 'undefined') return withoutTags
-  const txt = document.createElement('textarea')
-  txt.innerHTML = withoutTags
-  return txt.value
-}
-
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { data: projects, isLoading } = useProjects()
@@ -99,8 +91,6 @@ export function ProjectDetailPage() {
     setSlideIndex((prev) => (prev + 1) % galleryImages.length)
   }
 
-  const summaryText = project ? cleanCopy(stripHtml(project.description)) : ''
-
   return (
     <div className="portfolio-shell">
       <Header />
@@ -152,17 +142,9 @@ export function ProjectDetailPage() {
                   </span>
                 </div>
 
-                <h1 className="project-detail__title heading-1 hero-headline">
+                <h1 className="project-detail__title heading-4 hero-headline">
                   {cleanCopy(project.title)}
                 </h1>
-
-                {summaryText && (
-                  <p className="project-detail__lead body-3">
-                    {summaryText.length > 220
-                      ? `${summaryText.slice(0, 220).trimEnd()}...`
-                      : summaryText}
-                  </p>
-                )}
               </header>
 
               <div className="project-detail__layout">

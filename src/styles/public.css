@@ -1036,7 +1036,7 @@
 .project-card__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .project-card__placeholder {
@@ -1130,7 +1130,7 @@
    ========================================================================== */
 
 .project-detail-page {
-  padding-block: var(--spacing-600) var(--spacing-900);
+  padding-block: var(--spacing-700) var(--spacing-900);
 }
 
 .project-detail-nav {
@@ -1160,7 +1160,8 @@
 }
 
 .project-detail__header {
-  max-width: 680px;
+  width: 100%;
+  max-width: none;
   margin-bottom: var(--spacing-600);
   display: flex;
   flex-direction: column;
@@ -1244,7 +1245,7 @@
 .pd-gallery__image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .pd-gallery__zoom-badge {
@@ -1321,7 +1322,7 @@
 .pd-gallery__thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .pd-gallery__thumb.is-active,
