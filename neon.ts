@@ -19,8 +19,8 @@ export default defineConfig({
     },
   },
   buckets: {
-    // "private" is the default; use "public_read" for anonymous reads
-    vijaykumardvk: { access: "private" },
+    // "public_read" allows anonymous public reads without expiring presigned URLs
+    vijaykumardvk: { access: "public_read" },
   },
   // Branch policy: per-branch tuning
   branch: (branch) => {

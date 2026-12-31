@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { useSceneStore } from '../store/sceneStore'
+import { useState } from 'react'
 import { Icon } from './Icon'
 
 type DeveloperIdCardProps = {
@@ -10,7 +9,6 @@ type DeveloperIdCardProps = {
   email?: string | null
   github?: string | null
   linkedin?: string | null
-  website?: string | null
   experienceText?: string | null
 }
 
@@ -26,40 +24,8 @@ export function DeveloperIdCard({
   linkedin,
   experienceText,
 }: DeveloperIdCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const frameRef = useRef<number | null>(null)
-  const reducedMotion = useSceneStore((s) => s.reducedMotion)
   const [imgError, setImgError] = useState(false)
   const [copied, setCopied] = useState(false)
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (reducedMotion || e.pointerType !== 'mouse') return
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const el = cardRef.current
-    if (!el) return
-
-    const rect = el.getBoundingClientRect()
-    const px = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1)
-    const py = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1)
-
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
-    frameRef.current = requestAnimationFrame(() => {
-      const rotateY = (px - 0.5) * 10
-      const rotateX = (0.5 - py) * 10
-      el.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`
-      el.style.setProperty('--sheen-x', `${(px * 100).toFixed(1)}%`)
-      el.style.setProperty('--sheen-y', `${(py * 100).toFixed(1)}%`)
-    })
-  }
-
-  function handlePointerLeave() {
-    const el = cardRef.current
-    if (!el) return
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
-    el.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)'
-    el.style.setProperty('--sheen-x', '50%')
-    el.style.setProperty('--sheen-y', '20%')
-  }
 
   async function handleCopyEmail() {
     if (!email || typeof navigator === 'undefined' || !navigator.clipboard) return
@@ -80,108 +46,96 @@ export function DeveloperIdCard({
     .join('')
 
   return (
-    <div className="dev-card-wrap">
-      <div
-        ref={cardRef}
-        className="dev-card"
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
-        <div className="dev-card__chrome">
-          <div className="dev-card__dots" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+    <div className="dev-card">
+      <div className="dev-card__header">
+        <span className="caption-4 dev-card__file">engineer.profile.ts</span>
+        <span className="caption-4 dev-card__status">Open to work</span>
+      </div>
+
+      <div className="dev-card__body">
+        <div className="dev-card__identity">
+          {avatar && !imgError ? (
+            <img
+              src={avatar}
+              alt={`${name} portrait`}
+              className="dev-card__avatar"
+              width={64}
+              height={64}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="dev-card__initials title-1" aria-hidden="true">
+              {initials}
+            </div>
+          )}
+
+          <div className="dev-card__meta">
+            <h2 className="dev-card__name heading-6">{name}</h2>
+            <p className="dev-card__role body-6">{role}</p>
+            {location && (
+              <p className="dev-card__loc caption-4">
+                <Icon name="FaLocationDot" size={14} />
+                <span>{location}</span>
+              </p>
+            )}
           </div>
-          <span className="dev-card__file">engineer.profile.ts</span>
         </div>
 
-        <div className="dev-card__body">
-          <div className="dev-card__identity">
-            {avatar && !imgError ? (
-              <img
-                src={avatar}
-                alt={name}
-                className="dev-card__avatar"
-                width={72}
-                height={72}
-                fetchPriority="high"
-                decoding="async"
-                onError={() => setImgError(true)}
-              />
-            ) : (
-              <div className="dev-card__initials" aria-hidden="true">
-                {initials}
-              </div>
-            )}
-
-            <div>
-              <h2 className="dev-card__name">{name}</h2>
-              <p className="dev-card__role">{role}</p>
-              {location && (
-                <p className="dev-card__loc">
-                  <Icon name="FaLocationDot" size={12} />
-                  <span>{location}</span>
-                </p>
-              )}
-            </div>
+        <div className="dev-card__code caption-4" aria-label="Engineering summary">
+          <div>
+            <span className="tok-key">focus</span>: <span className="tok-str">&quot;FinOps, Cloud and AI integration&quot;</span>
           </div>
-
-          <div className="dev-card__code" aria-label="Engineering summary">
-            <div>
-              <span className="tok-key">focus</span>: <span className="tok-str">&quot;FinOps, Cloud &amp; AI Integration&quot;</span>,
-            </div>
-            <div>
-              <span className="tok-key">experience</span>:{' '}
-              <span className="tok-num">{experienceText ?? '5+ years'}</span>
-            </div>
+          <div>
+            <span className="tok-key">experience</span>: <span className="tok-num">&quot;{experienceText ?? '5+ years'}&quot;</span>
           </div>
+        </div>
 
-          <div className="dev-card__stack" aria-label="Primary technologies">
-            {CORE_STACK.map((item) => (
-              <span key={item} className="dev-card__pill">
-                {item}
-              </span>
-            ))}
-          </div>
+        <div className="dev-card__stack" aria-label="Primary technologies">
+          {CORE_STACK.map((item) => (
+            <span key={item} className="dev-card__pill caption-4">
+              {item}
+            </span>
+          ))}
+        </div>
 
-          <div className="dev-card__footer">
-            <div className="dev-card__socials">
-              {github && (
-                <a
-                  href={github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="dev-card__social"
-                  aria-label="GitHub profile"
-                >
-                  <Icon name="FaGithub" size={16} />
-                </a>
-              )}
-              {linkedin && (
-                <a
-                  href={linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="dev-card__social"
-                  aria-label="LinkedIn profile"
-                >
-                  <Icon name="FaLinkedinIn" size={16} />
-                </a>
-              )}
-            </div>
-
-            {email && (
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                onClick={handleCopyEmail}
+        <div className="dev-card__footer">
+          <div className="dev-card__socials">
+            {github && (
+              <a
+                href={github}
+                target="_blank"
+                rel="noreferrer"
+                className="dev-card__social"
+                aria-label="GitHub profile"
               >
-                <Icon name={copied ? 'FaCheck' : 'FaRegCopy'} size={13} />
-                <span>{copied ? 'Copied!' : 'Copy Email'}</span>
-              </button>
+                <Icon name="FaGithub" size={18} />
+              </a>
+            )}
+            {linkedin && (
+              <a
+                href={linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="dev-card__social"
+                aria-label="LinkedIn profile"
+              >
+                <Icon name="FaLinkedinIn" size={18} />
+              </a>
             )}
           </div>
+
+          {email && (
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm button-sm"
+              onClick={handleCopyEmail}
+            >
+              <Icon name={copied ? 'FaCheck' : 'FaRegCopy'} size={14} />
+              <span>{copied ? 'Email copied' : 'Copy email'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

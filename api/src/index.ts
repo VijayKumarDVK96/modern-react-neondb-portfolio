@@ -17,7 +17,6 @@ import {
   deleteObject,
   getObject,
   listObjects,
-  presignedUrl,
   putObject,
 } from './storage'
 
@@ -187,10 +186,19 @@ function extractStorageKey(value: string | null | undefined): string | null {
   return null
 }
 
-function normalizeProjectImage<T extends { image: string | null }>(row: T): T {
-  const key = extractStorageKey(row.image)
-  if (!key) return row
-  return { ...row, image: `/api/public/assets/${key}` }
+function normalizeAssetUrl(value: string | null | undefined): string | null {
+  if (!value) return value ?? null
+  const key = extractStorageKey(value)
+  if (!key) return value
+  return `/api/public/assets/${key}`
+}
+
+function normalizeProjectImages<T extends { image: string | null; images?: string[] | null }>(row: T): T {
+  const image = normalizeAssetUrl(row.image)
+  const images = Array.isArray(row.images)
+    ? row.images.map((url) => normalizeAssetUrl(url) ?? url).filter(Boolean)
+    : row.images
+  return { ...row, image, images }
 }
 
 /** Public: list portfolio projects. */
@@ -202,7 +210,7 @@ app.get('/projects', async (c) => {
     : await query
         .where(eq(schema.projects.active, true))
         .orderBy(desc(schema.projects.order), asc(schema.projects.id))
-  return c.json(rows.map(normalizeProjectImage))
+  return c.json(rows.map(normalizeProjectImages))
 })
 
 /** Public: read one project. */
@@ -217,7 +225,7 @@ app.get('/projects/:id', async (c) => {
     .limit(1)
 
   if (!row) return c.json({ error: 'Not found' }, 404)
-  return c.json(normalizeProjectImage(row))
+  return c.json(normalizeProjectImages(row))
 })
 
 /** Auth required: create a project owned by the caller. */
@@ -254,14 +262,16 @@ app.post('/projects', async (c) => {
       liveUrl: body.liveUrl ?? null,
       featured: body.featured ?? false,
       active: body.active ?? true,
-      image: body.image ?? null,
-      images: Array.isArray(body.images) ? body.images : [],
+      image: normalizeAssetUrl(body.image) ?? null,
+      images: Array.isArray(body.images)
+        ? body.images.map((url) => normalizeAssetUrl(url) ?? url)
+        : [],
       category: body.category ?? null,
       order: body.order ?? 0,
     })
     .returning()
 
-  return c.json(row, 201)
+  return c.json(normalizeProjectImages(row), 201)
 })
 
 /** Auth required: update a project. */
@@ -298,8 +308,10 @@ app.patch('/projects/:id', async (c) => {
       liveUrl: body.liveUrl,
       featured: body.featured,
       active: body.active,
-      image: body.image,
-      images: body.images,
+      image: body.image !== undefined ? normalizeAssetUrl(body.image) : undefined,
+      images: Array.isArray(body.images)
+        ? body.images.map((url) => normalizeAssetUrl(url) ?? url)
+        : body.images,
       category: body.category,
       order: body.order,
     })
@@ -307,7 +319,7 @@ app.patch('/projects/:id', async (c) => {
     .returning()
 
   if (!row) return c.json({ error: 'Not found' }, 404)
-  return c.json(row)
+  return c.json(normalizeProjectImages(row))
 })
 
 /** Auth required: delete a project. */
@@ -366,18 +378,30 @@ app.post('/assets', async (c) => {
   return c.json({ ...row, url: `/api/public/assets/${key}` }, 201)
 })
 
-/** Public: redirect to a fresh presigned URL for uploaded assets. */
+/** Public: stream uploaded asset bytes directly with long-term caching. */
 app.get('/public/assets/*', async (c) => {
   const rawPath = c.req.path.replace(/^\/(?:api\/)?public\/assets\//, '')
   const key = decodeURIComponent(rawPath)
   if (!key.startsWith('uploads/')) {
     return c.json({ error: 'Forbidden' }, 403)
   }
-  const url = await presignedUrl(key, 3600)
-  return c.redirect(url, 302)
+
+  const bytes = await getObject(key).catch(() => null)
+  if (!bytes) return c.json({ error: 'Not found' }, 404)
+
+  const [meta] = await db
+    .select({ contentType: schema.assets.contentType })
+    .from(schema.assets)
+    .where(eq(schema.assets.key, key))
+    .limit(1)
+
+  return c.body(bytes as unknown as ArrayBuffer, 200, {
+    'Content-Type': meta?.contentType ?? 'application/octet-stream',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+  })
 })
 
-/** Auth required: list stored assets with presigned read URLs. */
+/** Auth required: list stored assets with permanent public URLs. */
 app.get('/assets', async (c) => {
   const user = await authenticate(c.req.raw)
   if (!user) return c.json({ error: 'Unauthorized' }, 401)
@@ -390,13 +414,11 @@ app.get('/assets', async (c) => {
   const objects = await listObjects(`uploads/${user.id}/`)
   const objectKeys = new Set(objects.map((o) => o.Key))
 
-  const withUrls = await Promise.all(
-    rows.map(async (row) => ({
-      ...row,
-      url: await presignedUrl(row.key),
-      presentInBucket: objectKeys.has(row.key),
-    })),
-  )
+  const withUrls = rows.map((row) => ({
+    ...row,
+    url: `/api/public/assets/${row.key}`,
+    presentInBucket: objectKeys.has(row.key),
+  }))
 
   return c.json(withUrls)
 })
@@ -449,7 +471,7 @@ app.get('/profile', async (c) => {
     .limit(1)
 
   if (!row) return c.json({ error: 'Not found' }, 404)
-  return c.json(row)
+  return c.json({ ...row, avatar: normalizeAssetUrl(row.avatar) })
 })
 
 /** Auth required: update profile. */
@@ -967,8 +989,10 @@ app.get('/skills', async (c) => {
     .select()
     .from(schema.skills)
     .orderBy(schema.skills.order, asc(schema.skills.id))
-  return c.json(rows)
+  return c.json(rows.map((r) => ({ ...r, image: normalizeAssetUrl(r.image) })))
 })
+
+/** Auth required: create a skill. */
 
 /** Auth required: create a skill. */
 app.post('/skills', async (c) => {
@@ -1060,8 +1084,10 @@ app.get('/certifications', async (c) => {
     .select()
     .from(schema.certifications)
     .orderBy(schema.certifications.order, asc(schema.certifications.id))
-  return c.json(rows)
+  return c.json(rows.map((r) => ({ ...r, image: normalizeAssetUrl(r.image) })))
 })
+
+/** Auth required: create a certification. */
 
 /** Auth required: create a certification. */
 app.post('/certifications', async (c) => {

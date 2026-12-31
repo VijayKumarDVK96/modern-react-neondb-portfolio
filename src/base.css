@@ -12,12 +12,21 @@ body {
   background-color: var(--color-surface-strong);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-padding-top: calc(var(--banner-height) + 16px);
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  scroll-padding-top: 96px;
+  transition: background-color var(--dur-hover) var(--ease-base), color var(--dur-hover) var(--ease-base);
+}
+
+em,
+i,
+cite,
+dfn,
+address {
+  font-style: normal;
 }
 
 :focus-visible {
@@ -32,12 +41,12 @@ body {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-weight: 600;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -65,22 +74,108 @@ select {
   font: inherit;
 }
 
+/* ==========================================================================
+   Named Text Styles (B1 — exact kebab-case names mapped to Tailwind scale)
+   ========================================================================== */
+
+.heading-1 {
+  font-size: var(--fs-6xl);
+  line-height: var(--lh-6xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.heading-2 {
+  font-size: var(--fs-5xl);
+  line-height: var(--lh-5xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.heading-3 {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-4xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.heading-4 {
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-3xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.heading-5 {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.heading-6 {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.title-1 { font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 500; }
+.title-2 { font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: 500; }
+.title-3 { font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 500; }
+.title-4 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; }
+.title-5 { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; }
+
+.body-1 { font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 600; }
+.body-2 { font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 500; }
+.body-3 { font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 400; }
+.body-4 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 600; }
+.body-5 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; }
+.body-6 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 400; }
+
+.button-lg { font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: 600; }
+.button-md { font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 600; }
+.button-sm { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 600; }
+.button-xsm { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 600; }
+
+.caption-1 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; }
+.caption-2 { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 400; }
+.caption-3 { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 600; }
+.caption-4 { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; }
+.caption-5 { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 400; }
+
+/* Responsive scale step-down for small viewports (stays on Tailwind scale) */
+@media (max-width: 767px) {
+  .heading-1 {
+    font-size: var(--fs-4xl);
+    line-height: var(--lh-4xl);
+  }
+  .heading-2 {
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-3xl);
+  }
+  .heading-3 {
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-2xl);
+  }
+}
+
 .container {
   width: 100%;
   max-width: var(--container-max);
   margin-inline: auto;
-  padding-inline: max(var(--space-7), env(safe-area-inset-left));
+  padding-inline: var(--spacing-200);
 }
 
 @media (min-width: 768px) {
   .container {
-    padding-inline: var(--space-9);
+    padding-inline: var(--spacing-300);
   }
 }
 
 @media (min-width: 1024px) {
   .container {
-    padding-inline: var(--space-10);
+    padding-inline: var(--spacing-400);
   }
 }
 
@@ -93,7 +188,7 @@ select {
   }
 
   body {
-    background: #ffffff;
-    color: #09090b;
+    background: #FFFFFF;
+    color: #000000;
   }
 }

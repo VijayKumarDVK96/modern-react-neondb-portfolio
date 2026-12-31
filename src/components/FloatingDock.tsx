@@ -26,8 +26,7 @@ export function FloatingDock() {
       for (const item of DOCK_ITEMS) {
         const el = document.getElementById(item.id)
         if (!el) continue
-        const rect = el.getBoundingClientRect()
-        if (rect.top <= midpoint) {
+        if (el.getBoundingClientRect().top <= midpoint) {
           current = item.id
         }
       }
@@ -64,8 +63,8 @@ export function FloatingDock() {
               scrollToTarget(item.id === 'home' ? 0 : `#${item.id}`)
             }}
           >
-            <Icon name={item.icon} size={15} />
-            <span className="floating-dock__tooltip" role="presentation">
+            <Icon name={item.icon} size={16} />
+            <span className="floating-dock__tooltip caption-4" role="presentation">
               {item.label}
             </span>
           </a>

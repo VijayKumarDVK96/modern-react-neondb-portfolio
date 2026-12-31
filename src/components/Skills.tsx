@@ -13,6 +13,10 @@ interface SkillItem {
   category: string
 }
 
+function cleanCopy(text: string): string {
+  return text.replace(/-/g, ' ')
+}
+
 export function Skills() {
   const { data: skills, isLoading } = useSkills()
   const { data: categories } = useSkillCategories()
@@ -20,7 +24,7 @@ export function Skills() {
 
   const categoryLabels = useMemo(() => {
     const map: Record<string, string> = { all: 'All' }
-    for (const c of categories ?? []) map[c.slug] = c.label
+    for (const c of categories ?? []) map[c.slug] = cleanCopy(c.label)
     return map
   }, [categories])
 
@@ -42,27 +46,34 @@ export function Skills() {
     <section id="skills" className="section skills-section" aria-labelledby="skills-heading">
       <div className="container">
         <header className="section__header">
-          <span className="section__eyebrow">03 / Tech Stack</span>
-          <h2 id="skills-heading" className="section__title">
-            Skills &amp; Technologies
+          <span className="section__eyebrow caption-4">03 / Tech stack</span>
+          <h2 id="skills-heading" className="section__title heading-3">
+            Skills and technologies
           </h2>
-          <p className="section__subtitle">
-            Core languages, frameworks, cloud platforms, and developer tooling.
+          <p className="section__subtitle body-3">
+            Core languages, frameworks, cloud platforms, and developer tooling used in production.
           </p>
         </header>
 
-        {isLoading && <p className="section__subtitle">Loading…</p>}
+        {isLoading && (
+          <div className="skills-matrix" aria-hidden="true">
+            <div className="skeleton-card skeleton-card--xs" />
+            <div className="skeleton-card skeleton-card--xs" />
+            <div className="skeleton-card skeleton-card--xs" />
+            <div className="skeleton-card skeleton-card--xs" />
+          </div>
+        )}
 
         {!isLoading && skills && skills.length > 0 && (
           <>
-            <div className="skills-tabs" role="tablist" aria-label="Skill categories">
+            <div className="filter-pills skills-tabs" role="tablist" aria-label="Skill categories">
               {availableCategories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   role="tab"
                   aria-selected={activeCategory === cat}
-                  className="skills-tab"
+                  className={`filter-pill button-sm ${activeCategory === cat ? 'is-active' : ''}`}
                   onClick={() => setActiveCategory(cat)}
                 >
                   {categoryLabels[cat] ?? cat}
@@ -75,7 +86,6 @@ export function Skills() {
                 <m.div
                   key={`${skill.category}-${skill.name}`}
                   className="skill-card"
-                  style={{ '--skill-color': skill.color } as React.CSSProperties}
                   variants={reveal}
                   custom={idx % 6}
                   initial="hidden"
@@ -96,7 +106,7 @@ export function Skills() {
                         <Icon name={skill.icon} size={18} color={skill.color} />
                       )}
                     </span>
-                    <span className="skill-card__name">{skill.name}</span>
+                    <span className="skill-card__name body-5">{cleanCopy(skill.name)}</span>
                   </div>
                 </m.div>
               ))}

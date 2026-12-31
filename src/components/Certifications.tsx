@@ -3,20 +3,11 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { useCertifications, type Certification } from '../hooks/usePortfolio'
 import { useDialogFocus } from '../hooks/useDialogFocus'
-import { refreshScroll, setScrollPaused } from '../motion/scroll'
+import { setScrollPaused } from '../motion/scroll'
 import { modalOverlay, modalPanel, reveal } from '../motion/variants'
 import { Icon } from './Icon'
-import { TiltCard } from './TiltCard'
 
 const IMAGE_EXT_RE = /\.(jpeg|jpg|png|webp)(\?|$)/i
-
-const ISSUER_ACCENTS: Record<string, string> = {
-  upGrad: 'var(--color-accent-primary)',
-  CloudFX: 'var(--color-accent-amber)',
-  Eduonix: 'var(--color-accent-cyan)',
-  IBM: 'var(--color-accent-emerald)',
-}
-
 const AWARD_RE = /\baward\b/i
 
 const FILTER_OPTIONS = ['Certifications', 'Awards'] as const
@@ -24,6 +15,10 @@ type FilterOption = (typeof FILTER_OPTIONS)[number]
 
 function isAward(cert: Certification): boolean {
   return AWARD_RE.test(cert.name) || AWARD_RE.test(cert.credentialId ?? '')
+}
+
+function cleanCopy(text: string): string {
+  return text.replace(/-/g, ' ')
 }
 
 export function Certifications() {
@@ -41,10 +36,6 @@ export function Certifications() {
       activeFilter === 'Awards' ? isAward(c) : !isAward(c),
     )
   }, [certifications, activeFilter])
-
-  useEffect(() => {
-    refreshScroll()
-  }, [activeFilter])
 
   useEffect(() => {
     setScrollPaused(Boolean(previewCert))
@@ -76,27 +67,34 @@ export function Certifications() {
     >
       <div className="container">
         <header className="section__header">
-          <span className="section__eyebrow">05 / Credentials</span>
-          <h2 id="certifications-heading" className="section__title">
-            Certifications &amp; Awards
+          <span className="section__eyebrow caption-4">05 / Credentials</span>
+          <h2 id="certifications-heading" className="section__title heading-3">
+            Certifications and awards
           </h2>
-          <p className="section__subtitle">
-            Verified credentials across cloud infrastructure, generative AI, and full-stack development.
+          <p className="section__subtitle body-3">
+            Verified credentials across cloud infrastructure, generative AI, and full stack
+            development.
           </p>
         </header>
 
-        {isLoading && <p className="section__subtitle">Loading…</p>}
+        {isLoading && (
+          <div className="certs-grid" aria-hidden="true">
+            <div className="skeleton-card skeleton-card--md" />
+            <div className="skeleton-card skeleton-card--md" />
+            <div className="skeleton-card skeleton-card--md" />
+          </div>
+        )}
 
         {!isLoading && certifications && (
           <>
-            <div className="cert-filters" role="group" aria-label="Filter certifications and awards">
+            <div className="filter-pills cert-filters" role="group" aria-label="Filter certifications and awards">
               {FILTER_OPTIONS.map((option) => {
                 const isActive = activeFilter === option
                 return (
                   <button
                     key={option}
                     type="button"
-                    className={`cert-filter ${isActive ? 'is-active' : ''}`}
+                    className={`filter-pill button-sm ${isActive ? 'is-active' : ''}`}
                     aria-pressed={isActive}
                     onClick={() => setActiveFilter(option)}
                   >
@@ -107,95 +105,89 @@ export function Certifications() {
             </div>
 
             {filtered.length === 0 ? (
-              <p className="section__subtitle">No certifications match this filter.</p>
+              <div className="empty-state">
+                <p className="body-6">No entries match this filter yet.</p>
+              </div>
             ) : (
               <div className="certs-grid">
                 {filtered.map((cert: Certification, idx: number) => {
                   const previewUrl =
                     cert.image || (IMAGE_EXT_RE.test(cert.url) ? cert.url : null)
                   const hasPhoto = Boolean(previewUrl)
-                  const accent = ISSUER_ACCENTS[cert.issuer] ?? 'var(--color-accent-primary)'
 
                   return (
-                    <m.div
+                    <m.article
                       key={cert.id}
-                      className="cert-slot"
+                      className="cert-card"
                       variants={reveal}
                       custom={idx}
                       initial="hidden"
                       whileInView="visible"
                       viewport={{ once: true, amount: 0.2 }}
                     >
-                      <TiltCard>
-                        <article
-                          className="cert-card"
-                          style={{ '--cert-accent': accent } as React.CSSProperties}
-                        >
-                          <div className="cert-card__media">
-                            {previewUrl ? (
-                              <button
-                                type="button"
-                                className="cert-card__media-btn"
-                                aria-label={`Preview ${cert.name}`}
-                                onClick={(e) => {
-                                  triggerRef.current = e.currentTarget
-                                  setPreviewCert(cert)
-                                }}
-                              >
-                                <img
-                                  src={previewUrl}
-                                  alt={`${cert.name} certificate`}
-                                  loading="lazy"
-                                />
-                              </button>
-                            ) : (
-                              <div className="cert-card__placeholder" aria-hidden="true">
-                                <Icon name="FaAward" size={28} />
-                                <span>{cert.issuer}</span>
-                              </div>
-                            )}
+                      <div className="cert-card__media">
+                        {previewUrl ? (
+                          <button
+                            type="button"
+                            className="cert-card__media-btn"
+                            aria-label={`Preview ${cleanCopy(cert.name)}`}
+                            onClick={(e) => {
+                              triggerRef.current = e.currentTarget
+                              setPreviewCert(cert)
+                            }}
+                          >
+                            <img
+                              src={previewUrl}
+                              alt={`${cleanCopy(cert.name)} certificate`}
+                              loading="lazy"
+                            />
+                          </button>
+                        ) : (
+                          <div className="cert-card__placeholder" aria-hidden="true">
+                            <Icon name="FaAward" size={28} />
+                            <span className="caption-4">{cert.issuer}</span>
                           </div>
+                        )}
+                      </div>
 
-                          <div className="cert-card__body">
-                            <div className="cert-card__head">
-                              <span className="cert-card__issuer">{cert.issuer}</span>
-                              <time className="cert-card__date">{cert.date}</time>
-                            </div>
+                      <div className="cert-card__body">
+                        <div className="cert-card__head">
+                          <span className="cert-card__issuer caption-4">{cert.issuer}</span>
+                          <time className="cert-card__date caption-4">{cert.date}</time>
+                        </div>
 
-                            <h3 className="cert-card__title">{cert.name}</h3>
+                        <h3 className="cert-card__title title-3">{cleanCopy(cert.name)}</h3>
 
-                            {cert.credentialId && (
-                              <p className="cert-card__id">ID: {cert.credentialId}</p>
-                            )}
+                        {cert.credentialId && (
+                          <p className="cert-card__id caption-5">ID {cert.credentialId}</p>
+                        )}
 
-                            <div className="cert-card__actions">
-                              {hasPhoto && (
-                                <button
-                                  type="button"
-                                  className="btn btn--secondary btn--sm"
-                                  onClick={(e) => {
-                                    triggerRef.current = e.currentTarget
-                                    setPreviewCert(cert)
-                                  }}
-                                >
-                                  <Icon name="FaExpand" size={12} />
-                                  <span>Preview</span>
-                                </button>
-                              )}
-                              <a
-                                href={cert.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="btn btn--ghost btn--sm"
-                              >
-                                <span>Verify</span>
-                                <Icon name="FaArrowUpRightFromSquare" size={12} />
-                              </a>
-                            </div>
-                          </div>
-                        </article>
-                      </TiltCard>
-                    </m.div>
+                        <div className="cert-card__actions">
+                          {hasPhoto && (
+                            <button
+                              type="button"
+                              className="btn btn--secondary btn--sm button-sm"
+                              onClick={(e) => {
+                                triggerRef.current = e.currentTarget
+                                setPreviewCert(cert)
+                              }}
+                            >
+                              <Icon name="FaExpand" size={14} />
+                              <span>Preview</span>
+                            </button>
+                          )}
+                          <a
+                            href={cert.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn--ghost btn--sm button-sm"
+                          >
+                            <span>Verify</span>
+                            <Icon name="FaArrowUpRightFromSquare" size={14} />
+                          </a>
+                        </div>
+                      </div>
+                    </m.article>
                   )
                 })}
               </div>
@@ -237,18 +229,18 @@ export function Certifications() {
                     <Icon name="FaTimes" size={16} />
                   </button>
 
-                  <span className="project-modal__category">
-                    {previewCert.issuer} · {previewCert.date}
+                  <span className="project-modal__category caption-4">
+                    {previewCert.issuer}, {previewCert.date}
                   </span>
-                  <h3 id="cert-modal-title" className="project-modal__title">
-                    {previewCert.name}
+                  <h3 id="cert-modal-title" className="project-modal__title heading-6">
+                    {cleanCopy(previewCert.name)}
                   </h3>
 
                   {(previewCert.image || IMAGE_EXT_RE.test(previewCert.url)) && (
                     <div className="project-carousel__stage">
                       <img
                         src={previewCert.image || previewCert.url}
-                        alt={`${previewCert.name} certificate`}
+                        alt={`${cleanCopy(previewCert.name)} certificate`}
                         style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                       />
                     </div>
@@ -259,10 +251,10 @@ export function Certifications() {
                       href={previewCert.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn btn--primary btn--sm"
+                      className="btn btn--primary btn--sm button-sm"
                     >
-                      <span>Open Official Credential</span>
-                      <Icon name="FaArrowUpRightFromSquare" size={12} />
+                      <span>Open official credential</span>
+                      <Icon name="FaArrowUpRightFromSquare" size={14} />
                     </a>
                   </div>
                 </m.div>

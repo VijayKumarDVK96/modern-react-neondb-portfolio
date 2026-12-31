@@ -34,14 +34,14 @@ export function Contact() {
   function validateField(field: keyof FieldErrors, value: string): string | undefined {
     const trimmed = value.trim()
     if (field === 'name' && trimmed.length < 2) {
-      return 'Please enter your name (at least 2 characters).'
+      return 'Enter your name with at least 2 characters.'
     }
     if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      return 'Please enter a valid email address.'
+      return 'Enter a valid email address.'
     }
     if (field === 'message') {
       if (trimmed.length < 10) {
-        return 'Please enter a message (at least 10 characters).'
+        return 'Enter a message with at least 10 characters.'
       }
       if (value.length > MAX_MESSAGE) {
         return `Message must be ${MAX_MESSAGE} characters or fewer.`
@@ -103,7 +103,7 @@ export function Contact() {
           setEmail('')
           setMessage('')
           setErrors({})
-          setStatusMessage('Thank you! Your message has been sent.')
+          setStatusMessage(`Message sent from ${trimmedName}. I reply within 24 hours.`)
         },
         onError: () => {
           const recipient = contact?.email ?? profile?.email ?? 'vijay.dvk96@gmail.com'
@@ -112,7 +112,7 @@ export function Contact() {
             `From: ${trimmedName} (${trimmedEmail})\n\n${trimmedMessage}`,
           )
           window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`
-          setStatusMessage('Opening your email client with the pre-filled message.')
+          setStatusMessage('Opening your email client with the draft message.')
         },
       },
     )
@@ -136,13 +136,13 @@ export function Contact() {
     <section id="contact" className="section contact-section" aria-labelledby="contact-heading">
       <div className="container">
         <header className="section__header">
-          <span className="section__eyebrow">06 / Contact</span>
-          <h2 id="contact-heading" className="section__title">
-            Let&apos;s build something together
+          <span className="section__eyebrow caption-4">06 / Contact</span>
+          <h2 id="contact-heading" className="section__title heading-3">
+            Start a conversation
           </h2>
-          <p className="section__subtitle">
+          <p className="section__subtitle body-3">
             {isLoading || !contact
-              ? 'Loading contact details…'
+              ? 'Loading contact details.'
               : `${contact.availability}. ${contact.responseTime}.`}
           </p>
         </header>
@@ -154,17 +154,17 @@ export function Contact() {
                 <span className="contact-info-item__icon" aria-hidden="true">
                   <Icon name="FaEnvelope" size={16} />
                 </span>
-                <div style={{ flex: 1 }}>
-                  <p className="contact-info-item__label">Email</p>
-                  <p className="contact-info-item__val">{emailAddr}</p>
+                <div className="contact-info-item__body">
+                  <p className="contact-info-item__label caption-4">Email</p>
+                  <p className="contact-info-item__val body-5">{emailAddr}</p>
                 </div>
                 <button
                   type="button"
-                  className="btn btn--ghost btn--sm"
+                  className="btn btn--secondary btn--sm button-sm"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
                 >
-                  <Icon name={copiedEmail ? 'FaCheck' : 'FaRegCopy'} size={13} />
+                  <Icon name={copiedEmail ? 'FaCheck' : 'FaRegCopy'} size={14} />
                   <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -174,9 +174,9 @@ export function Contact() {
                   <span className="contact-info-item__icon" aria-hidden="true">
                     <Icon name="FaPhone" size={16} />
                   </span>
-                  <div>
-                    <p className="contact-info-item__label">Phone</p>
-                    <p className="contact-info-item__val">{contact.phone}</p>
+                  <div className="contact-info-item__body">
+                    <p className="contact-info-item__label caption-4">Phone</p>
+                    <p className="contact-info-item__val body-5">{contact.phone}</p>
                   </div>
                 </div>
               )}
@@ -186,16 +186,16 @@ export function Contact() {
                   <span className="contact-info-item__icon" aria-hidden="true">
                     <Icon name="FaLocationDot" size={16} />
                   </span>
-                  <div>
-                    <p className="contact-info-item__label">Location</p>
-                    <p className="contact-info-item__val">{contact.location}</p>
+                  <div className="contact-info-item__body">
+                    <p className="contact-info-item__label caption-4">Location</p>
+                    <p className="contact-info-item__val body-5">{contact.location}</p>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="dev-card__footer" style={{ paddingTop: '16px' }}>
-              <span className="contact-info-item__label">Connect</span>
+            <div className="dev-card__footer">
+              <span className="caption-4 contact-info-item__label">Profiles</span>
               <div className="dev-card__socials">
                 {(contact?.github ?? profile?.github) && (
                   <a
@@ -203,9 +203,9 @@ export function Contact() {
                     target="_blank"
                     rel="noreferrer"
                     className="dev-card__social"
-                    aria-label="GitHub"
+                    aria-label="GitHub profile"
                   >
-                    <Icon name="FaGithub" size={16} />
+                    <Icon name="FaGithub" size={18} />
                   </a>
                 )}
                 {(contact?.linkedin ?? profile?.linkedin) && (
@@ -214,9 +214,9 @@ export function Contact() {
                     target="_blank"
                     rel="noreferrer"
                     className="dev-card__social"
-                    aria-label="LinkedIn"
+                    aria-label="LinkedIn profile"
                   >
-                    <Icon name="FaLinkedinIn" size={16} />
+                    <Icon name="FaLinkedinIn" size={18} />
                   </a>
                 )}
               </div>
@@ -226,7 +226,7 @@ export function Contact() {
           <div className="contact-form-card">
             <form className="contact-form" onSubmit={handleSubmit} noValidate>
               <div className="contact-field">
-                <label htmlFor="contact-name" className="contact-field__label">
+                <label htmlFor="contact-name" className="contact-field__label body-5">
                   Name <span aria-hidden="true">*</span>
                 </label>
                 <input
@@ -235,8 +235,8 @@ export function Contact() {
                   name="name"
                   type="text"
                   required
-                  className="contact-field__input"
-                  placeholder="Your name"
+                  className="contact-field__input body-3"
+                  placeholder="Your full name"
                   autoComplete="name"
                   value={name}
                   onChange={(e) => handleFieldChange('name', e.target.value)}
@@ -245,14 +245,14 @@ export function Contact() {
                   aria-describedby={errors.name ? 'contact-name-error' : undefined}
                 />
                 {errors.name && (
-                  <p id="contact-name-error" className="contact-field__error" role="alert">
+                  <p id="contact-name-error" className="contact-field__error caption-2" role="alert">
                     {errors.name}
                   </p>
                 )}
               </div>
 
               <div className="contact-field">
-                <label htmlFor="contact-email" className="contact-field__label">
+                <label htmlFor="contact-email" className="contact-field__label body-5">
                   Email <span aria-hidden="true">*</span>
                 </label>
                 <input
@@ -261,8 +261,8 @@ export function Contact() {
                   name="email"
                   type="email"
                   required
-                  className="contact-field__input"
-                  placeholder="you@example.com"
+                  className="contact-field__input body-3"
+                  placeholder="you@company.com"
                   inputMode="email"
                   autoComplete="email"
                   value={email}
@@ -272,7 +272,7 @@ export function Contact() {
                   aria-describedby={errors.email ? 'contact-email-error' : undefined}
                 />
                 {errors.email && (
-                  <p id="contact-email-error" className="contact-field__error" role="alert">
+                  <p id="contact-email-error" className="contact-field__error caption-2" role="alert">
                     {errors.email}
                   </p>
                 )}
@@ -280,10 +280,10 @@ export function Contact() {
 
               <div className="contact-field">
                 <div className="contact-field__meta">
-                  <label htmlFor="contact-message" className="contact-field__label">
+                  <label htmlFor="contact-message" className="contact-field__label body-5">
                     Message <span aria-hidden="true">*</span>
                   </label>
-                  <span aria-live="polite">
+                  <span className="caption-4" aria-live="polite">
                     {message.length}/{MAX_MESSAGE}
                   </span>
                 </div>
@@ -294,8 +294,8 @@ export function Contact() {
                   rows={5}
                   required
                   maxLength={MAX_MESSAGE}
-                  className="contact-field__textarea"
-                  placeholder="Tell me about your project, role, or timeline..."
+                  className="contact-field__textarea body-3"
+                  placeholder="Share details about the role, project scope, or timeline."
                   value={message}
                   onChange={(e) => handleFieldChange('message', e.target.value)}
                   onBlur={(e) => handleBlur('message', e.target.value)}
@@ -303,21 +303,25 @@ export function Contact() {
                   aria-describedby={errors.message ? 'contact-message-error' : undefined}
                 />
                 {errors.message && (
-                  <p id="contact-message-error" className="contact-field__error" role="alert">
+                  <p id="contact-message-error" className="contact-field__error caption-2" role="alert">
                     {errors.message}
                   </p>
                 )}
               </div>
 
               {statusMessage && (
-                <div className="contact-status" role="status" aria-live="polite">
+                <div className="contact-status body-6" role="status" aria-live="polite">
                   {statusMessage}
                 </div>
               )}
 
-              <button type="submit" className="btn btn--primary" disabled={sendMutation.isPending}>
-                <span>{sendMutation.isPending ? 'Sending…' : 'Send Message'}</span>
-                <Icon name="FaPaperPlane" size={14} />
+              <button
+                type="submit"
+                className="btn btn--primary button-md"
+                disabled={sendMutation.isPending}
+              >
+                <span>{sendMutation.isPending ? 'Sending message' : 'Send message'}</span>
+                <Icon name="FaPaperPlane" size={16} />
               </button>
             </form>
           </div>

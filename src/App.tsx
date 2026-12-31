@@ -4,6 +4,7 @@ import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Specializations } from './components/Specializations'
+import { TaglineReveal } from './components/TaglineReveal'
 import { Experience } from './components/Experience'
 import { Skills } from './components/Skills'
 import { Projects } from './components/Projects'
@@ -12,6 +13,8 @@ import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { FloatingDock } from './components/FloatingDock'
 import { ScrollToTopButton } from './components/ScrollToTopButton'
+import { LegalPage } from './components/LegalPage'
+import { NotFoundPage } from './components/NotFoundPage'
 import { useSession } from './lib/auth'
 
 const AuthPanel = lazy(() =>
@@ -65,11 +68,12 @@ export default function App() {
           fallback={
             <div className="admin-loading-screen">
               <span className="status-dot" />
-              <span>Loading…</span>
+              <span>Loading</span>
             </div>
           }
         >
           <Routes>
+            <Route path="/" element={<Portfolio />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route
               path="/admin"
@@ -81,7 +85,9 @@ export default function App() {
             />
             <Route path="/unauthorized" element={<UnAuthorizedPage />} />
             <Route path="/projects/:id" element={<ProjectDetailPage />} />
-            <Route path="/*" element={<Portfolio />} />
+            <Route path="/privacy" element={<LegalPage type="privacy" />} />
+            <Route path="/terms" element={<LegalPage type="terms" />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
         <ScrollToTopButton />
@@ -102,7 +108,7 @@ function AuthPage() {
       <div className="auth-page__container">
         <Link to="/" className="auth-back-link">
           <Icon name="FaArrowLeft" size={14} />
-          <span>Back to Portfolio</span>
+          <span>Back to portfolio</span>
         </Link>
         <AuthPanel />
       </div>
@@ -114,7 +120,6 @@ function Portfolio() {
   const location = useLocation()
   const targetSection = location.hash?.slice(1) || 'home'
   const mainRef = useRef<HTMLElement>(null)
-  const scrollProgress = useSceneStore((s) => s.scrollProgress)
 
   useScrollReveals(mainRef, targetSection)
 
@@ -124,36 +129,18 @@ function Portfolio() {
 
   return (
     <div className="portfolio-shell">
-      <div
-        className="scroll-progress"
-        aria-hidden="true"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-
       <Header />
-      {targetSection === 'home' && <FloatingDock />}
+      <FloatingDock />
 
       <main ref={mainRef} role="main" id="main-content" className="portfolio-main">
-        {targetSection === 'home' ? (
-          <>
-            <Hero />
-            <Specializations />
-            <Projects />
-            <Skills />
-            <Experience />
-            <Certifications />
-            <Contact />
-          </>
-        ) : (
-          <>
-            {targetSection === 'about' && <Specializations />}
-            {targetSection === 'experience' && <Experience />}
-            {targetSection === 'skills' && <Skills />}
-            {targetSection === 'projects' && <Projects />}
-            {targetSection === 'certifications' && <Certifications />}
-            {targetSection === 'contact' && <Contact />}
-          </>
-        )}
+        <Hero />
+        <Specializations />
+        <TaglineReveal />
+        <Projects />
+        <Skills />
+        <Experience />
+        <Certifications />
+        <Contact />
       </main>
 
       <Footer />

@@ -2,98 +2,150 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Typography */
-  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* Typography — Geist + Geist Mono only (B1) */
+  --font-display: "Geist", system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
 
-  --text-xs: 15px;
-  --text-sm: 17px;
-  --text-md: 19px;
-  --text-lg: 22px;
-  --text-xl: 28px;
-  --text-2xl: clamp(24px, 2.2vw + 0.9rem, 36px);
-  --text-3xl: clamp(30px, 3vw + 1rem, 46px);
-  --text-4xl: clamp(40px, 4.6vw + 1rem, 68px);
+  /* Tailwind default type scale steps */
+  --fs-xs: 0.75rem;      /* 12px / 16px */
+  --lh-xs: 1rem;
+  --fs-sm: 0.875rem;     /* 14px / 20px */
+  --lh-sm: 1.25rem;
+  --fs-base: 1rem;       /* 16px / 24px */
+  --lh-base: 1.5rem;
+  --fs-lg: 1.125rem;     /* 18px / 28px */
+  --lh-lg: 1.75rem;
+  --fs-xl: 1.25rem;      /* 20px / 28px */
+  --lh-xl: 1.75rem;
+  --fs-2xl: 1.5rem;      /* 24px / 32px */
+  --lh-2xl: 2rem;
+  --fs-3xl: 1.875rem;    /* 30px / 36px */
+  --lh-3xl: 2.25rem;
+  --fs-4xl: 2.25rem;     /* 36px / 40px */
+  --lh-4xl: 2.5rem;
+  --fs-5xl: 3rem;        /* 48px / 48px */
+  --lh-5xl: 1;
+  --fs-6xl: 3.75rem;     /* 60px / 60px */
+  --lh-6xl: 1;
 
-  /* Obsidian Architectural Dark Theme */
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #a1a1aa;
-  --color-text-tertiary: #ffffff;
-  --color-text-inverse: #09090b;
-  --color-surface-strong: #09090b;
-  --color-surface-muted: #050507;
-  --color-surface-warm: #111115;
-  --color-surface-alt: #16161c;
-  --color-surface-card: #111115;
-  --color-surface-elevated: #1a1a22;
-  --color-surface-translucent: rgba(9, 9, 11, 0.82);
-  --color-surface-hero-copy: rgba(17, 17, 21, 0.86);
-  --color-scrim: rgba(5, 5, 7, 0.78);
+  /* Legacy aliases mapped to Tailwind steps for AdminPanel compatibility */
+  --text-xs: var(--fs-sm);
+  --text-sm: var(--fs-base);
+  --text-md: var(--fs-lg);
+  --text-lg: var(--fs-xl);
+  --text-xl: var(--fs-2xl);
+  --text-2xl: var(--fs-3xl);
+  --text-3xl: var(--fs-4xl);
+  --text-4xl: var(--fs-6xl);
 
-  /* Precision Indigo + Electric Cyan Accents */
-  --color-accent-primary: #6366f1;
-  --color-accent-primary-hover: #818cf8;
-  --color-accent-on-primary: #ffffff;
-  --color-accent-soft: rgba(99, 102, 241, 0.14);
-  --color-accent-cyan: #38bdf8;
-  --color-accent-emerald: #10b981;
-  --color-accent-amber: #f59e0b;
-  --color-accent-coral: #fb7185;
+  /* Dark mode backgrounds — strictly approved palette (B4):
+     #000000 · #181818 · #1F1F1F · #272727 · #313131 · #131209 */
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: rgba(255, 255, 255, 0.30);
+  --color-text-tertiary: #FFFFFF;
+  --color-text-inverse: #000000;
 
-  --color-mesh-indigo: rgba(99, 102, 241, 0.16);
-  --color-mesh-cyan: rgba(56, 189, 248, 0.11);
-  --color-mesh-emerald: rgba(16, 185, 129, 0.07);
-  --color-grid-line: rgba(255, 255, 255, 0.035);
+  --color-surface-strong: #000000;
+  --color-surface-muted: #131209;
+  --color-surface-warm: #181818;
+  --color-surface-alt: #1F1F1F;
+  --color-surface-card: #181818;
+  --color-surface-elevated: #272727;
+  --color-surface-hover: #272727;
+  --color-surface-active: #313131;
+  --color-surface-translucent: rgba(24, 24, 24, 0.78);
+  --color-surface-panel: rgba(0, 0, 0, 0.94);
+  --color-scrim: rgba(0, 0, 0, 0.82);
+
+  /* Hero heading text gradient (B5 — only allowed gradient) */
+  --hero-grad-start: #FFFFFF;
+  --hero-grad-end: #9B9B9B;
+
+  /* Monochrome + restrained semantic accents */
+  --color-accent-primary: #FFFFFF;
+  --color-accent-primary-hover: #E4E4E7;
+  --color-accent-on-primary: #000000;
+  --color-accent-soft: #272727;
+  --color-accent-cyan: #FFFFFF;
+  --color-accent-emerald: #22C55E;
+  --color-accent-amber: #F59E0B;
+  --color-accent-coral: #F87171;
 
   /* Semantic Borders & Focus */
-  --color-border-control: rgba(255, 255, 255, 0.16);
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-hairline: rgba(255, 255, 255, 0.05);
-  --color-border-dark: rgba(255, 255, 255, 0.12);
-  --color-focus-light: #38bdf8;
-  --color-focus-dark: #818cf8;
-  --color-feedback-error: #f87171;
+  --color-border-control: #313131;
+  --color-border-subtle: #272727;
+  --color-border-hairline: #1F1F1F;
+  --color-border-dark: #313131;
+  --color-focus-light: #FFFFFF;
+  --color-focus-dark: #FFFFFF;
+  --color-feedback-error: #F87171;
 
-  /* Spacing */
-  --space-1: 4px;
-  --space-2: 6px;
-  --space-3: 8px;
-  --space-4: 10px;
-  --space-5: 12px;
-  --space-6: 14px;
-  --space-7: 16px;
-  --space-8: 20px;
-  --space-9: 24px;
-  --space-10: 32px;
-  --space-11: 48px;
-  --space-12: 72px;
-  --space-13: 104px;
+  /* Spacing tokens — strictly B2 scale */
+  --spacing-0: 0px;
+  --spacing-25: 2px;
+  --spacing-50: 4px;
+  --spacing-75: 8px;
+  --spacing-100: 12px;
+  --spacing-200: 16px;
+  --spacing-300: 24px;
+  --spacing-400: 32px;
+  --spacing-500: 40px;
+  --spacing-600: 48px;
+  --spacing-700: 64px;
+  --spacing-800: 80px;
+  --spacing-900: 96px;
 
-  /* Radius */
-  --radius-xs: 10px;
-  --radius-sm: 16px;
-  --radius-md: 24px;
-  --radius-lg: 32px;
-  --radius-xl: 9999px;
+  /* Legacy spacing aliases mapped strictly to B2 values */
+  --space-1: var(--spacing-50);
+  --space-2: var(--spacing-50);
+  --space-3: var(--spacing-75);
+  --space-4: var(--spacing-75);
+  --space-5: var(--spacing-100);
+  --space-6: var(--spacing-200);
+  --space-7: var(--spacing-200);
+  --space-8: var(--spacing-200);
+  --space-9: var(--spacing-300);
+  --space-10: var(--spacing-400);
+  --space-11: var(--spacing-600);
+  --space-12: var(--spacing-800);
+  --space-13: var(--spacing-900);
 
-  /* Architectural Shadows & Glows */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.32);
-  --shadow-2: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(99, 102, 241, 0.18);
-  --shadow-3: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-4: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  /* Corner Radius — Tailwind scale (B3) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+  /* Legacy alias kept safe for AdminPanel */
+  --radius-xs: var(--radius-lg);
 
-  /* Motion */
-  --dur-instant: 160ms;
+  /* Flat architectural depth */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-3: none;
+  --shadow-4: none;
+
+  /* Motion — strictly B7 base curve */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 300ms;
+  --dur-layout: 500ms;
+  --dur-reveal: 700ms;
+
+  /* Legacy motion aliases */
+  --dur-instant: 200ms;
   --dur-fast: 300ms;
   --dur-normal: 700ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Layout */
-  --container-max: 1260px;
-  --banner-height: 76px;
+  --container-max: 1200px;
+  --banner-height: 64px;
   --z-canvas: 0;
   --z-base: 1;
   --z-raised: 10;
@@ -105,44 +157,45 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --color-text-primary: #09090b;
-  --color-text-secondary: #52525b;
-  --color-text-tertiary: #ffffff;
-  --color-text-inverse: #fafafa;
-  --color-surface-strong: #fafafa;
-  --color-surface-muted: #09090b;
-  --color-surface-warm: #f4f4f5;
-  --color-surface-alt: #f0f0f4;
-  --color-surface-card: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-surface-translucent: rgba(250, 250, 250, 0.85);
-  --color-surface-hero-copy: rgba(255, 255, 255, 0.9);
-  --color-scrim: rgba(9, 9, 11, 0.62);
+  --color-text-primary: #000000;
+  --color-text-secondary: #52525B;
+  --color-text-muted: rgba(0, 0, 0, 0.28);
+  --color-text-tertiary: #FFFFFF;
+  --color-text-inverse: #FFFFFF;
 
-  --color-accent-primary: #4f46e5;
-  --color-accent-primary-hover: #4338ca;
-  --color-accent-on-primary: #ffffff;
-  --color-accent-soft: rgba(79, 70, 229, 0.09);
-  --color-accent-cyan: #0284c7;
-  --color-accent-emerald: #059669;
-  --color-accent-amber: #d97706;
-  --color-accent-coral: #e11d48;
+  --color-surface-strong: #FFFFFF;
+  --color-surface-muted: #F4F4F5;
+  --color-surface-warm: #F4F4F5;
+  --color-surface-alt: #EFEFEF;
+  --color-surface-card: #F4F4F5;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-hover: #E4E4E7;
+  --color-surface-active: #D4D4D8;
+  --color-surface-translucent: rgba(255, 255, 255, 0.80);
+  --color-surface-panel: rgba(255, 255, 255, 0.96);
+  --color-scrim: rgba(0, 0, 0, 0.64);
 
-  --color-mesh-indigo: rgba(79, 70, 229, 0.09);
-  --color-mesh-cyan: rgba(2, 132, 199, 0.08);
-  --color-mesh-emerald: rgba(5, 150, 105, 0.06);
-  --color-grid-line: rgba(9, 9, 11, 0.045);
+  /* Hero heading text gradient (B5 light theme) */
+  --hero-grad-start: #000000;
+  --hero-grad-end: #666666;
 
-  --color-border-control: rgba(9, 9, 11, 0.16);
-  --color-border-subtle: rgba(9, 9, 11, 0.09);
-  --color-border-hairline: rgba(9, 9, 11, 0.06);
-  --color-border-dark: rgba(255, 255, 255, 0.14);
-  --color-focus-light: #4f46e5;
-  --color-focus-dark: #818cf8;
-  --color-feedback-error: #dc2626;
+  --color-accent-primary: #000000;
+  --color-accent-primary-hover: #27272A;
+  --color-accent-on-primary: #FFFFFF;
+  --color-accent-soft: #E4E4E7;
+  --color-accent-cyan: #000000;
+  --color-accent-emerald: #16A34A;
+  --color-accent-amber: #D97706;
+  --color-accent-coral: #DC2626;
 
-  --shadow-1: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px rgba(9, 9, 11, 0.06);
-  --shadow-2: 0 16px 36px -10px rgba(9, 9, 11, 0.12), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
-  --shadow-3: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --shadow-4: inset 0 2px 6px rgba(9, 9, 11, 0.08);
+  --color-border-control: #D4D4D8;
+  --color-border-subtle: #E4E4E7;
+  --color-border-hairline: #EFEFEF;
+  --color-border-dark: #D4D4D8;
+  --color-focus-light: #000000;
+  --color-focus-dark: #FFFFFF;
+  --color-feedback-error: #DC2626;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.08);
 }

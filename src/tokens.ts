@@ -1,29 +1,34 @@
 /**
- * Obsidian Architectural Studio Portfolio Design Tokens
- * Single source of truth for motion constants and palette.
+ * Design tokens — single source of truth for motion constants and palette.
+ * Strictly aligned with landing-page-design skill (B4 & B7).
  */
 
 export const tokens = {
   color: {
-    textPrimary: '#f4f4f5',
-    textSecondary: '#a1a1aa',
-    textTertiary: '#ffffff',
-    textInverse: '#09090b',
-    surfaceMuted: '#050507',
-    surfaceStrong: '#09090b',
-    accentPrimary: '#6366f1',
-    accentCoral: '#fb7185',
-    accentAmber: '#f59e0b',
-    accentCyan: '#38bdf8',
-    accentEmerald: '#10b981',
+    textPrimary: '#FFFFFF',
+    textSecondary: '#A1A1AA',
+    textTertiary: '#FFFFFF',
+    textInverse: '#000000',
+    surfaceMuted: '#131209',
+    surfaceStrong: '#000000',
+    surfaceCard: '#181818',
+    surfaceAlt: '#1F1F1F',
+    surfaceElevated: '#272727',
+    borderControl: '#313131',
+    accentPrimary: '#FFFFFF',
+    accentCoral: '#F87171',
+    accentAmber: '#F59E0B',
+    accentCyan: '#FFFFFF',
+    accentEmerald: '#22C55E',
   },
   motion: {
-    durationInstant: 160,
-    durationFast: 300,
+    durationInstant: 200,
+    durationHover: 300,
+    durationFast: 500,
     durationNormal: 700,
-    easeOut: [0.16, 1, 0.3, 1] as const,
+    easeOut: [0.22, 1, 0.36, 1] as const,
     stagger: 0.06,
     scrub: 0.6,
-    tiltMax: 6,
+    tiltMax: 4,
   },
 } as const

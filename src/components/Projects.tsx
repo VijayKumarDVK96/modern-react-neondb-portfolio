@@ -4,7 +4,6 @@ import { m } from 'framer-motion'
 import { useProjects, type Project } from '../hooks/usePortfolio'
 import { reveal } from '../motion/variants'
 import { Icon } from './Icon'
-import { TiltCard } from './TiltCard'
 
 function stripHtml(html: string): string {
   const withoutTags = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -14,14 +13,33 @@ function stripHtml(html: string): string {
   return txt.value
 }
 
+function cleanCopy(text: string): string {
+  return text.replace(/[\u2013\u2014]/g, ', ').replace(/-/g, ' ')
+}
+
 export function Projects() {
   const { data: projects, isLoading } = useProjects()
   const navigate = useNavigate()
+  const [selectedCategory, setSelectedCategory] = useState<string>('All')
+  const [expandedTechIds, setExpandedTechIds] = useState<Record<number, boolean>>({})
+
   const activeProjects = useMemo(
     () => (projects ?? []).filter((p) => p.active !== false),
     [projects],
   )
-  const [expandedTechIds, setExpandedTechIds] = useState<Record<number, boolean>>({})
+
+  const categories = useMemo(() => {
+    const set = new Set<string>()
+    activeProjects.forEach((p) => {
+      if (p.category) set.add(p.category)
+    })
+    return ['All', ...Array.from(set)]
+  }, [activeProjects])
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === 'All') return activeProjects
+    return activeProjects.filter((p) => p.category === selectedCategory)
+  }, [activeProjects, selectedCategory])
 
   function openProject(project: Project) {
     navigate(`/projects/${project.id}`)
@@ -34,147 +52,191 @@ export function Projects() {
       aria-labelledby="projects-heading"
     >
       <div className="container">
-        <header className="section__header">
-          <span className="section__eyebrow">02 / Selected Work</span>
-          <h2 id="projects-heading" className="section__title">
-            Projects
-          </h2>
-          <p className="section__subtitle">
-            Production systems engineered across recruitment, education, travel, and FinOps.
-          </p>
-        </header>
+        <div className="section__header-row">
+          <header className="section__header" style={{ marginBottom: 0 }}>
+            <span className="section__eyebrow caption-4">02 / Selected work</span>
+            <h2 id="projects-heading" className="section__title heading-3">
+              Projects
+            </h2>
+            <p className="section__subtitle body-3">
+              Production systems shipped across recruitment, education, travel, and FinOps.
+            </p>
+          </header>
+
+          {!isLoading && categories.length > 2 && (
+            <div className="filter-pills" role="tablist" aria-label="Filter projects by category">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === cat}
+                  className={`filter-pill button-sm ${selectedCategory === cat ? 'is-active' : ''}`}
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {cleanCopy(cat)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {isLoading && (
-          <div className="projects-grid">
-            <div className="project-skeleton" aria-hidden="true" />
-            <div className="project-skeleton" aria-hidden="true" />
+          <div className="projects-grid" aria-hidden="true">
+            <div className="skeleton-card skeleton-card--lg" />
+            <div className="skeleton-card skeleton-card--lg" />
           </div>
         )}
 
         {!isLoading && activeProjects.length === 0 && (
-          <p className="section__subtitle">
-            Projects are being added.{' '}
-            <a href="https://github.com/VijayKumarDVK96" target="_blank" rel="noreferrer">
-              View GitHub profile
+          <div className="empty-state">
+            <h3 className="title-2">Projects are on the way</h3>
+            <p className="body-6">
+              New case studies are being prepared. You can browse active repositories on GitHub in
+              the meantime.
+            </p>
+            <a
+              href="https://github.com/VijayKumarDVK96"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn--secondary button-sm"
+            >
+              <span>Visit GitHub profile</span>
+              <Icon name="FaArrowUpRightFromSquare" size={14} />
             </a>
-            .
-          </p>
+          </div>
         )}
 
-        {!isLoading && activeProjects.length > 0 && (
+        {!isLoading && filteredProjects.length > 0 && (
           <div className="projects-grid">
-            {activeProjects.map((project: Project, index: number) => {
+            {filteredProjects.map((project: Project, index: number) => {
               const showAllTech = Boolean(expandedTechIds[project.id])
-              const visibleTech = showAllTech ? project.tech : project.tech.slice(0, 6)
-              const extraCount = project.tech.length - 6
-              const plainDescription = stripHtml(project.description)
+              const visibleTech = showAllTech ? project.tech : project.tech.slice(0, 5)
+              const extraCount = project.tech.length - 5
+              const plainDescription = cleanCopy(stripHtml(project.description))
               const truncatedDescription =
-                plainDescription.length > 200
-                  ? `${plainDescription.slice(0, 200).trimEnd()}...`
+                plainDescription.length > 180
+                  ? `${plainDescription.slice(0, 180).trimEnd()}...`
                   : plainDescription
 
               return (
-                <m.div
+                <m.article
                   key={project.id}
-                  className={project.featured ? 'project-slot is-featured' : 'project-slot'}
+                  className="project-card"
                   variants={reveal}
                   custom={index}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  onClick={() => openProject(project)}
                 >
-                  <TiltCard>
-                    <article
-                      className="project-card project-card--interactive"
-                      onClick={() => openProject(project)}
-                    >
-                      <div className="project-card__media">
-                        {project.image ? (
-                          <img
-                            src={project.image}
-                            alt={`${project.title} preview`}
-                            loading="lazy"
-                            width={640}
-                            height={400}
-                          />
-                        ) : (
-                          <div className="project-card__placeholder" aria-hidden="true">
-                            {project.title.charAt(0)}
-                          </div>
-                        )}
-                        <span className="project-card__category">{project.category}</span>
+                  <div className="project-card__media">
+                    {project.image ? (
+                      <img
+                        src={project.image}
+                        alt={`${cleanCopy(project.title)} preview`}
+                        loading="lazy"
+                        width={640}
+                        height={360}
+                      />
+                    ) : (
+                      <div className="project-card__placeholder heading-4" aria-hidden="true">
+                        {project.title.charAt(0)}
                       </div>
+                    )}
+                    {project.category && (
+                      <span className="project-card__category caption-4">
+                        {cleanCopy(project.category)}
+                      </span>
+                    )}
+                  </div>
 
-                      <div className="project-card__body">
-                        <h3 className="project-card__title">
+                  <div className="project-card__body">
+                    <h3 className="project-card__title title-1">
+                      <button
+                        type="button"
+                        className="project-card__trigger"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openProject(project)
+                        }}
+                      >
+                        {cleanCopy(project.title)}
+                      </button>
+                    </h3>
+
+                    <p className="project-card__desc body-6">{truncatedDescription}</p>
+
+                    <ul className="tech-tags">
+                      {visibleTech.map((t: string) => (
+                        <li key={t} className="caption-4">
+                          {t}
+                        </li>
+                      ))}
+                      {extraCount > 0 && (
+                        <li>
                           <button
                             type="button"
-                            className="project-card__trigger"
+                            className="tech-tag-more caption-4"
+                            aria-expanded={showAllTech}
                             onClick={(e) => {
                               e.stopPropagation()
-                              openProject(project)
+                              setExpandedTechIds((prev) => ({
+                                ...prev,
+                                [project.id]: !prev[project.id],
+                              }))
                             }}
                           >
-                            {project.title}
+                            {showAllTech ? 'Show less' : `+${extraCount}`}
                           </button>
-                        </h3>
+                        </li>
+                      )}
+                    </ul>
 
-                        <p className="project-card__desc">{truncatedDescription}</p>
+                    <div className="project-card__links">
+                      <button
+                        type="button"
+                        className="btn btn--primary btn--sm button-sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openProject(project)
+                        }}
+                      >
+                        <span>View project</span>
+                        <Icon name="FaArrowRight" size={14} />
+                      </button>
 
-                        <ul className="tech-tags">
-                          {visibleTech.map((t: string) => (
-                            <li key={t}>{t}</li>
-                          ))}
-                          {extraCount > 0 && (
-                            <li>
-                              <button
-                                type="button"
-                                className="tech-tag-more"
-                                aria-expanded={showAllTech}
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  setExpandedTechIds((prev) => ({
-                                    ...prev,
-                                    [project.id]: !prev[project.id],
-                                  }))
-                                }}
-                              >
-                                {showAllTech ? 'Show less' : `+${extraCount}`}
-                              </button>
-                            </li>
-                          )}
-                        </ul>
-
-                        <div className="project-card__links">
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="btn btn--primary btn--icon project-card__icon-link"
-                              aria-label="Live Demo"
-                              data-tooltip="Live Demo"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Icon name="FaArrowUpRightFromSquare" size={15} />
-                            </a>
-                          )}
+                      <div className="project-card__quick-links">
+                        {project.liveUrl && (
                           <a
-                            href={project.repoUrl ?? undefined}
+                            href={project.liveUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn btn--secondary btn--icon project-card__icon-link"
-                            aria-label="Source Code"
-                            data-tooltip="Source Code"
+                            className="btn btn--secondary btn--icon"
+                            aria-label={`Open live site for ${cleanCopy(project.title)}`}
+                            title="Visit live site"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <Icon name="FaGithub" size={17} />
+                            <Icon name="FaArrowUpRightFromSquare" size={16} />
                           </a>
-                        </div>
+                        )}
+                        {project.repoUrl && (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn--secondary btn--icon"
+                            aria-label={`View source code for ${cleanCopy(project.title)}`}
+                            title="View source code"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Icon name="FaGithub" size={16} />
+                          </a>
+                        )}
                       </div>
-                    </article>
-                  </TiltCard>
-                </m.div>
+                    </div>
+                  </div>
+                </m.article>
               )
             })}
           </div>
