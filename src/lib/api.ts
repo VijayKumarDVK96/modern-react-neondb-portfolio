@@ -6,7 +6,33 @@
  */
 import { getStoredAdminToken, type AdminUser } from './auth'
 
-const BASE_URL = import.meta.env.VITE_NEON_API_URL
+const BASE_URL = (import.meta.env.VITE_NEON_API_URL ?? '').replace(/\/+$/, '')
+
+/**
+ * Resolve relative `/api/public/assets/...` or `/public/assets/...` URLs
+ * returned by the Neon Function against `VITE_NEON_API_URL` so `<img>` tags
+ * load directly from the Function even when the SPA is hosted separately.
+ */
+export function resolveAssetUrl(url: string | null | undefined): string | null {
+  if (!url) return url ?? null
+  if (url.startsWith('/api/public/assets/')) {
+    return `${BASE_URL}/public/assets/${url.slice('/api/public/assets/'.length)}`
+  }
+  if (url.startsWith('/public/assets/')) {
+    return `${BASE_URL}${url}`
+  }
+  return url
+}
+
+function normalizeProject<T extends { image: string | null; images?: string[] | null }>(p: T): T {
+  return {
+    ...p,
+    image: resolveAssetUrl(p.image),
+    images: Array.isArray(p.images)
+      ? p.images.map((u) => resolveAssetUrl(u) ?? u)
+      : p.images,
+  }
+}
 
 export type Project = {
   id: number
@@ -232,13 +258,18 @@ export const api = {
     jsonRequest<{ updated: boolean }>('/auth/password', 'PATCH', input),
 
     // Projects
-  listProjects: (options?: { includeInactive?: boolean }) =>
-    request<Project[]>(
+  listProjects: async (options?: { includeInactive?: boolean }) => {
+    const rows = await request<Project[]>(
       options?.includeInactive ? '/projects?includeInactive=true' : '/projects',
       { auth: false },
-    ),
+    )
+    return rows.map(normalizeProject)
+  },
 
-  getProject: (id: number) => request<Project>(`/projects/${id}`, { auth: false }),
+  getProject: async (id: number) => {
+    const row = await request<Project>(`/projects/${id}`, { auth: false })
+    return normalizeProject(row)
+  },
 
   createProject: (input: {
     title: string
@@ -286,7 +317,10 @@ export const api = {
     }),
 
   // Profile
-  getProfile: () => request<Profile>('/profile', { auth: false }),
+  getProfile: async () => {
+    const row = await request<Profile>('/profile', { auth: false })
+    return { ...row, avatar: resolveAssetUrl(row.avatar) }
+  },
 
   updateProfile: (input: {
     name?: string
@@ -392,7 +426,10 @@ export const api = {
     }),
 
   // Skills
-  listSkills: () => request<Skill[]>('/skills', { auth: false }),
+  listSkills: async () => {
+    const rows = await request<Skill[]>('/skills', { auth: false })
+    return rows.map((r) => ({ ...r, image: resolveAssetUrl(r.image) }))
+  },
 
   createSkill: (input: Partial<Skill>) =>
     request<Skill>('/skills', {
@@ -414,7 +451,10 @@ export const api = {
     }),
 
   // Certifications
-  listCertifications: () => request<Certification[]>('/certifications', { auth: false }),
+  listCertifications: async () => {
+    const rows = await request<Certification[]>('/certifications', { auth: false })
+    return rows.map((r) => ({ ...r, image: resolveAssetUrl(r.image) }))
+  },
 
   createCertification: (input: Partial<Certification>) =>
     request<Certification>('/certifications', {
@@ -442,12 +482,16 @@ export const api = {
     jsonRequest<Contact>('/contact', 'POST', input),
 
   // Assets
-  listAssets: () => request<Asset[]>('/assets'),
+  listAssets: async () => {
+    const rows = await request<Asset[]>('/assets')
+    return rows.map((r) => ({ ...r, url: resolveAssetUrl(r.url) ?? r.url }))
+  },
 
-  uploadAsset: (file: File) => {
+  uploadAsset: async (file: File) => {
     const form = new FormData()
     form.append('file', file)
-    return request<Asset>('/assets', { method: 'POST', body: form })
+    const row = await request<Asset>('/assets', { method: 'POST', body: form })
+    return { ...row, url: resolveAssetUrl(row.url) ?? row.url }
   },
 
   deleteAsset: (key: string) =>
