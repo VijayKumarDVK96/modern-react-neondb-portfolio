@@ -21,10 +21,12 @@ function getInitialTheme(): ThemeMode {
 interface SceneState {
   activeSection: SectionId
   scrollProgress: number
+  scrollVelocity: number
   reducedMotion: boolean
   theme: ThemeMode
   setActiveSection: (section: SectionId) => void
   setScrollProgress: (progress: number) => void
+  setScrollVelocity: (velocity: number) => void
   setReducedMotion: (reducedMotion: boolean) => void
   setTheme: (theme: ThemeMode) => void
   toggleTheme: () => void
@@ -33,13 +35,23 @@ interface SceneState {
 export const useSceneStore = create<SceneState>((set, get) => ({
   activeSection: 'home',
   scrollProgress: 0,
+  scrollVelocity: 0,
   reducedMotion:
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   theme: getInitialTheme(),
   setActiveSection: (activeSection) => set({ activeSection }),
-  setScrollProgress: (scrollProgress) => set({ scrollProgress }),
+  setScrollProgress: (scrollProgress) =>
+    set({
+      scrollProgress: Number.isFinite(scrollProgress)
+        ? Math.min(Math.max(scrollProgress, 0), 1)
+        : 0,
+    }),
+  setScrollVelocity: (scrollVelocity) =>
+    set({
+      scrollVelocity: Number.isFinite(scrollVelocity) ? scrollVelocity : 0,
+    }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   setTheme: (theme) => {
     if (typeof document !== 'undefined') {

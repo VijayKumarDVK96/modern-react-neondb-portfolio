@@ -24,9 +24,10 @@ export function OdometerStat({ value, suffix = '', delayIndex = 0 }: OdometerSta
           const totalSteps = 10 + targetDigit
           gsap.fromTo(
             track,
-            { yPercent: 0, filter: 'blur(0.7px)' },
+            { y: 0, yPercent: 0, filter: 'blur(0.7px)' },
             {
-              yPercent: -(totalSteps / 20) * 100,
+              y: 0,
+              yPercent: -(totalSteps * 5),
               filter: 'blur(0px)',
               duration: 1.6 + (delayIndex + idx) * 0.16,
               ease: 'power3.out',
@@ -35,9 +36,20 @@ export function OdometerStat({ value, suffix = '', delayIndex = 0 }: OdometerSta
           )
         })
       })
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        const tracks = gsap.utils.toArray<HTMLElement>('.odometer-digit__track')
+        tracks.forEach((track) => {
+          const targetDigit = Number(track.dataset.digit ?? '0')
+          gsap.set(track, {
+            y: 0,
+            yPercent: -(targetDigit * 5),
+            clearProps: 'filter',
+          })
+        })
+      })
       return () => mm.revert()
     },
-    { scope: rootRef, dependencies: [value], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [value, delayIndex], revertOnUpdate: true },
   )
 
   return (
@@ -55,7 +67,11 @@ export function OdometerStat({ value, suffix = '', delayIndex = 0 }: OdometerSta
         const repeatedDigits = [...DIGITS, ...DIGITS]
         return (
           <span key={idx} className="odometer-digit" aria-hidden="true">
-            <span className="odometer-digit__track" data-digit={digit}>
+            <span
+              className="odometer-digit__track"
+              data-digit={digit}
+              style={{ transform: `translateY(-${digit * 5}%)` }}
+            >
               {repeatedDigits.map((d, dIdx) => (
                 <span key={dIdx} className="odometer-digit__num">
                   {d}

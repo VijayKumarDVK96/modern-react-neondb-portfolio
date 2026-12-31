@@ -871,41 +871,6 @@
 }
 
 /* ==========================================================================
-   Mandatory Tagline Reveal Section (B11)
-   ========================================================================== */
-
-.tagline-reveal-section {
-  padding-block: var(--spacing-800);
-}
-
-@media (min-width: 1024px) {
-  .tagline-reveal-section {
-    padding-block: var(--spacing-900);
-  }
-}
-
-.tagline-reveal {
-  max-width: 680px;
-  color: var(--color-text-primary);
-}
-
-.tagline-reveal__word {
-  color: var(--color-text-muted);
-  transition: color var(--dur-layout) var(--ease-base);
-}
-
-.tagline-reveal__word.is-active {
-  color: var(--color-text-primary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tagline-reveal__word {
-    color: var(--color-text-primary);
-    transition: none;
-  }
-}
-
-/* ==========================================================================
    Capabilities / Specializations Section
    ========================================================================== */
 
@@ -2152,4 +2117,144 @@
   .scroll-to-top:hover {
     transform: none;
   }
+}
+
+/* ==========================================================================
+   Scroll-Driven Progress Bar, Chapter Rail & Micro-Interactions
+   Scoped to .portfolio-shell--animated so detail/legal/admin routes remain untouched.
+   ========================================================================== */
+
+.portfolio-shell--animated {
+  --scroll-hud-bg: rgba(16, 16, 22, 0.78);
+  --scroll-hud-border: rgba(255, 255, 255, 0.12);
+  overflow-x: clip;
+}
+
+:root[data-theme='light'] .portfolio-shell--animated {
+  --scroll-hud-bg: rgba(250, 250, 252, 0.9);
+  --scroll-hud-border: rgba(24, 24, 27, 0.12);
+}
+
+/* Top Scroll Progress Bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: calc(var(--z-nav) + 1);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #6366f1 0%, #38bdf8 60%, var(--color-accent-primary) 100%);
+  will-change: transform;
+}
+
+/* Scroll Chapter Progress Rail (Wide-Desktop Left Gutter, Non-Blocking) */
+.spatial-hud {
+  position: fixed;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 58px;
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  padding: var(--spacing-100) var(--spacing-50);
+  border-radius: var(--radius-2xl);
+  background-color: var(--scroll-hud-bg);
+  border: 1px solid var(--scroll-hud-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 1399px) {
+  .spatial-hud {
+    display: none;
+  }
+}
+
+.spatial-hud__chapter {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.spatial-hud__track {
+  width: 2px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background-color: var(--scroll-hud-border);
+  overflow: hidden;
+}
+
+.spatial-hud__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  background: linear-gradient(180deg, #6366f1 0%, #38bdf8 100%);
+  will-change: transform;
+}
+
+.spatial-hud__progress {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.spatial-hud__label {
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* TiltCard */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card {
+    transform: none !important;
+    transition: none;
+    will-change: auto;
+  }
+}
+
+/* OdometerStat */
+.odometer {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1em;
+}
+
+.odometer-digit {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.odometer-digit__track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.odometer-digit__num {
+  height: 1em;
+  line-height: 1em;
+  display: block;
 }

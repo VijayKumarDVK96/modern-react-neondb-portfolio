@@ -1,5 +1,4 @@
 import { S3Client } from '@aws-sdk/client-s3'
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -61,14 +60,4 @@ export async function listObjects(prefix = '') {
 
 export async function deleteObject(key: string): Promise<void> {
   await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
-}
-
-/**
- * Presigned GET so the browser can read a private object without the bucket
- * credentials ever leaving the Function.
- */
-export async function presignedUrl(key: string, expiresIn = 3600): Promise<string> {
-  return getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), {
-    expiresIn,
-  })
 }

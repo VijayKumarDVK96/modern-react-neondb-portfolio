@@ -22,6 +22,7 @@ export function Projects() {
   const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<string>('All')
   const [expandedTechIds, setExpandedTechIds] = useState<Record<number, boolean>>({})
+  const [failedImageIds, setFailedImageIds] = useState<Record<number, boolean>>({})
 
   const activeProjects = useMemo(
     () => (projects ?? []).filter((p) => p.active !== false),
@@ -131,13 +132,19 @@ export function Projects() {
                   onClick={() => openProject(project)}
                 >
                   <div className="project-card__media">
-                    {project.image ? (
+                    {project.image && !failedImageIds[project.id] ? (
                       <img
                         src={project.image}
                         alt={`${cleanCopy(project.title)} preview`}
                         loading="lazy"
                         width={640}
                         height={360}
+                        onError={() =>
+                          setFailedImageIds((prev) => ({
+                            ...prev,
+                            [project.id]: true,
+                          }))
+                        }
                       />
                     ) : (
                       <div className="project-card__placeholder heading-4" aria-hidden="true">

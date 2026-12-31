@@ -13,7 +13,7 @@ const BASE_URL = (import.meta.env.VITE_NEON_API_URL ?? '').replace(/\/+$/, '')
  * returned by the Neon Function against `VITE_NEON_API_URL` so `<img>` tags
  * load directly from the Function even when the SPA is hosted separately.
  */
-export function resolveAssetUrl(url: string | null | undefined): string | null {
+function resolveAssetUrl(url: string | null | undefined): string | null {
   if (!url) return url ?? null
   if (url.startsWith('/api/public/assets/')) {
     return `${BASE_URL}/public/assets/${url.slice('/api/public/assets/'.length)}`

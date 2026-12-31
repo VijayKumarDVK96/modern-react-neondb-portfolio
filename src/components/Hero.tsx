@@ -4,6 +4,8 @@ import { calculateExperienceFromJoining } from '../lib/validators'
 import { scrollToTarget } from '../motion/scroll'
 import { DeveloperIdCard } from './DeveloperIdCard'
 import { Icon } from './Icon'
+import { OdometerStat } from './OdometerStat'
+import { TiltCard } from './TiltCard'
 
 const EASE_BASE = [0.22, 1, 0.36, 1] as const
 
@@ -84,7 +86,9 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.32, ease: EASE_BASE }}
             >
               <div className="hero-proof__item">
-                <span className="hero-proof__value heading-5">{expYears}+ years</span>
+                <span className="hero-proof__value heading-5">
+                  <OdometerStat value={expYears} suffix="+" /> years
+                </span>
                 <span className="hero-proof__label caption-4">Production engineering</span>
               </div>
               <div className="hero-proof__item">
@@ -100,16 +104,18 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.18, ease: EASE_BASE }}
           >
-            <DeveloperIdCard
-              name={name}
-              role={title}
-              location={contact?.location ?? profile?.location}
-              avatar={profile?.avatar}
-              email={contact?.email ?? profile?.email}
-              github={contact?.github ?? profile?.github}
-              linkedin={contact?.linkedin ?? profile?.linkedin}
-              experienceText={calculatedExp !== '—' ? calculatedExp : null}
-            />
+            <TiltCard>
+              <DeveloperIdCard
+                name={name}
+                role={title}
+                location={contact?.location ?? profile?.location}
+                avatar={profile?.avatar}
+                email={contact?.email ?? profile?.email}
+                github={contact?.github ?? profile?.github}
+                linkedin={contact?.linkedin ?? profile?.linkedin}
+                experienceText={calculatedExp !== '—' ? calculatedExp : null}
+              />
+            </TiltCard>
           </m.div>
         </div>
       </div>

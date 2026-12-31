@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useSceneStore, type SectionId } from '../store/sceneStore'
+import { refreshScroll, scrollToTarget } from './scroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -15,7 +16,10 @@ const SECTION_IDS: SectionId[] = [
   'contact',
 ]
 
-export function useScrollReveals(scopeRef: RefObject<HTMLElement | null>, key: string) {
+export function useScrollReveals(
+  scopeRef: RefObject<HTMLElement | null>,
+  targetSection?: string,
+) {
   useEffect(() => {
     if (typeof window === 'undefined') return
     let rafId = 0
@@ -48,7 +52,7 @@ export function useScrollReveals(scopeRef: RefObject<HTMLElement | null>, key: s
       window.removeEventListener('scroll', onScroll)
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [key])
+  }, [])
 
   useEffect(() => {
     const scope = scopeRef.current
@@ -57,6 +61,37 @@ export function useScrollReveals(scopeRef: RefObject<HTMLElement | null>, key: s
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
+        // Scroll-scrubbed hero parallax drift (no 3D canvas)
+        const heroSection = scope.querySelector<HTMLElement>('#home')
+        const heroCopy = scope.querySelector<HTMLElement>('.hero-copy')
+        const heroVisual = scope.querySelector<HTMLElement>('.hero-visual')
+        if (heroSection && heroCopy) {
+          gsap.to(heroCopy, {
+            y: -48,
+            opacity: 0.72,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+        }
+        if (heroSection && heroVisual) {
+          gsap.to(heroVisual, {
+            y: -24,
+            scale: 0.96,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+        }
+
         // Staggered section header reveals
         const headers = gsap.utils.toArray<HTMLElement>('.section__header')
         headers.forEach((header) => {
@@ -77,25 +112,31 @@ export function useScrollReveals(scopeRef: RefObject<HTMLElement | null>, key: s
           })
         })
 
-        // Scrubbed word-by-word opacity reveal on Specializations statement
-        const scrubWords = gsap.utils.toArray<HTMLElement>('.js-scrub-word')
-        if (scrubWords.length > 0) {
-          gsap.fromTo(
-            scrubWords,
-            { opacity: 0.28 },
-            {
-              opacity: 1,
-              stagger: 0.08,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '.js-scrub-statement',
-                start: 'top 85%',
-                end: 'bottom 45%',
-                scrub: 0.7,
-              },
+        // Staggered card reveals per section
+        const cardGroups = [
+          '.spec-card',
+          '.project-card',
+          '.skill-card',
+          '.cert-card',
+        ]
+        cardGroups.forEach((selector) => {
+          const cards = gsap.utils.toArray<HTMLElement>(selector)
+          if (cards.length === 0) return
+          ScrollTrigger.batch(cards, {
+            start: 'top 88%',
+            once: true,
+            onEnter: (batch) => {
+              gsap.from(batch, {
+                y: 26,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.07,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              })
             },
-          )
-        }
+          })
+        })
 
         // Active timeline step highlight while passing center viewport band
         const timelineItems = gsap.utils.toArray<HTMLElement>('.timeline__item')
@@ -107,26 +148,40 @@ export function useScrollReveals(scopeRef: RefObject<HTMLElement | null>, key: s
             toggleClass: { targets: item, className: 'is-current' },
           })
         })
-
-        // Subtle Hero ID card parallax
-        const heroCard = scope.querySelector<HTMLElement>('.hero-section__card-col')
-        if (heroCard) {
-          gsap.to(heroCard, {
-            y: -28,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.hero-section',
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.6,
-            },
-          })
-        }
       }, scope)
 
       return () => ctx.revert()
     })
 
     return () => mm.revert()
-  }, [scopeRef, key])
+  }, [scopeRef])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const cleanTarget = (targetSection ?? '').replace(/^#/, '')
+    const hasExplicitHomeHash =
+      cleanTarget === 'home' && window.location.hash === '#home'
+    if (!cleanTarget || (cleanTarget === 'home' && !hasExplicitHomeHash)) return
+
+    let raf1 = 0
+    let raf2 = 0
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        refreshScroll()
+        if (hasExplicitHomeHash) {
+          scrollToTarget(0)
+          return
+        }
+        if (/^[a-zA-Z0-9_-]+$/.test(cleanTarget) && document.getElementById(cleanTarget)) {
+          scrollToTarget(`#${cleanTarget}`)
+        }
+      })
+    })
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1)
+      if (raf2) window.cancelAnimationFrame(raf2)
+    }
+  }, [targetSection])
 }

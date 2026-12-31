@@ -4,7 +4,6 @@ import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Specializations } from './components/Specializations'
-import { TaglineReveal } from './components/TaglineReveal'
 import { Experience } from './components/Experience'
 import { Skills } from './components/Skills'
 import { Projects } from './components/Projects'
@@ -13,6 +12,7 @@ import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { FloatingDock } from './components/FloatingDock'
 import { ScrollToTopButton } from './components/ScrollToTopButton'
+import { SpatialHud } from './components/SpatialHud'
 import { LegalPage } from './components/LegalPage'
 import { NotFoundPage } from './components/NotFoundPage'
 import { useSession } from './lib/auth'
@@ -116,6 +116,21 @@ function AuthPage() {
   )
 }
 
+function ScrollProgressBar() {
+  const scrollProgress = useSceneStore((s) => s.scrollProgress)
+  const clamped = Number.isFinite(scrollProgress)
+    ? Math.min(Math.max(scrollProgress, 0), 1)
+    : 0
+
+  return (
+    <div
+      className="scroll-progress-bar"
+      aria-hidden="true"
+      style={{ transform: `scaleX(${clamped})` }}
+    />
+  )
+}
+
 function Portfolio() {
   const location = useLocation()
   const targetSection = location.hash?.slice(1) || 'home'
@@ -128,14 +143,15 @@ function Portfolio() {
   }
 
   return (
-    <div className="portfolio-shell">
+    <div className="portfolio-shell portfolio-shell--animated">
+      <ScrollProgressBar />
       <Header />
       <FloatingDock />
+      <SpatialHud />
 
       <main ref={mainRef} role="main" id="main-content" className="portfolio-main">
         <Hero />
         <Specializations />
-        <TaglineReveal />
         <Projects />
         <Skills />
         <Experience />

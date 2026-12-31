@@ -15,8 +15,6 @@
     "neon"
   ],
   "ignoreDependencies": [
-    "@neon/env",
-    "@playwright/test",
-    "playwright"
+    "@neon/env"
   ]
 }
